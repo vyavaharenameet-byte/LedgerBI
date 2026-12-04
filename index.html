@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>LedgerBI — The RBI Compass | Officer Gr. 'B' Tracker</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20width%3D%22120%22%20height%3D%22120%22%20rx%3D%2226%22%20fill%3D%22%23FEF1DC%22/%3E%3Cpath%20d%3D%22M%2062%2034%20C%2024%2044%2C%202%2076%2C%2012%2096%20C%2018%20107%2C%2036%20108%2C%2056%2098%22%20fill%3D%22none%22%20stroke%3D%22%234338CA%22%20stroke-width%3D%226%22%20stroke-linecap%3D%22round%22/%3E%3Cpath%20d%3D%22M%2088%2026%20C%20110%2022%2C%20118%2046%2C%2094%2074%22%20fill%3D%22none%22%20stroke%3D%22%230D9488%22%20stroke-width%3D%225.5%22%20stroke-linecap%3D%22round%22/%3E%3Cpolygon%20points%3D%2244%2C64%2056%2C57%2056%2C74%2044%2C76%22%20fill%3D%22%234F46E5%22/%3E%3Cpolygon%20points%3D%2260%2C54%2072%2C46%2072%2C72%2060%2C74%22%20fill%3D%22%2314B8A6%22/%3E%3Cpolygon%20points%3D%2276%2C43%2088%2C35%2088%2C70%2076%2C72%22%20fill%3D%22%230D9488%22/%3E%3Cpath%20d%3D%22M%2028%2068%20C%2044%2068%2C%2056%2072%2C%2062%2080%20C%2068%2072%2C%2080%2068%2C%2096%2068%20L%20102%2078%20C%2084%2078%2C%2070%2082%2C%2062%2090%20C%2054%2082%2C%2040%2078%2C%2022%2078%20Z%22%20fill%3D%22%23C7D2FE%22/%3E%3Cpath%20d%3D%22M%2020%2082%20C%2039%2082%2C%2054%2086%2C%2062%2095%20C%2070%2086%2C%2085%2082%2C%20104%2082%20L%20109%2092%20C%2088%2092%2C%2072%2096%2C%2062%20106%20C%2052%2096%2C%2036%2092%2C%2015%2092%20Z%22%20fill%3D%22%234F46E5%22/%3E%3Cpath%20d%3D%22M%2064%208%20Q%2066%2026%2084%2028%20Q%2066%2030%2064%2048%20Q%2062%2030%2044%2028%20Q%2062%2026%2064%208%20Z%22%20fill%3D%22%235B21B6%22/%3E%3C/svg%3E" />
   <!-- Google Fonts: Inter, JetBrains Mono & Playfair Display -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -1137,7 +1138,7 @@
         </form>
       </div>
 
-      <!-- Signed-In View: Account Status & Manual Sync / Sign Out -->
+      <!-- Signed-In View: Account Status, Username & Manual Sync / Sign Out -->
       <div id="authLoggedInBox" class="hidden space-y-4">
         <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-1">
           <div class="flex items-center gap-2 text-xs font-bold text-emerald-800">
@@ -1147,6 +1148,14 @@
           <div id="authCurrentUserEmail" class="text-sm font-mono font-bold text-zinc-900 break-all">user@example.com</div>
           <div id="authLastSyncLabel" class="text-[11px] text-emerald-700">Auto-sync active</div>
         </div>
+
+        <form onsubmit="handleSaveUsername(event)" class="space-y-2">
+          <label class="block text-xs font-bold text-zinc-700">Display Username</label>
+          <div class="flex gap-2">
+            <input id="authUsernameInput" type="text" maxlength="24" placeholder="Enter your username..." class="flex-1 px-3.5 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-sm focus:outline-none focus:border-plum-600" />
+            <button id="authSaveUsernameBtn" type="submit" class="px-4 py-2 rounded-xl bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-bold cursor-pointer shrink-0">Save</button>
+          </div>
+        </form>
 
         <div class="flex flex-col sm:flex-row gap-2.5">
           <button type="button" onclick="forcePushCloudProgress()" class="flex-1 py-2.5 px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold cursor-pointer">
@@ -1866,12 +1875,15 @@
 
       if (updatePassBox) updatePassBox.classList.add('hidden');
 
+      const usernameInp = document.getElementById('authUsernameInput');
       if (currentCloudUser) {
-        if (headerLabel) headerLabel.textContent = currentCloudUser.email.split('@')[0];
+        const savedUsername = (currentCloudUser.user_metadata && currentCloudUser.user_metadata.username) ? currentCloudUser.user_metadata.username.trim() : '';
+        if (headerLabel) headerLabel.textContent = savedUsername || currentCloudUser.email.split('@')[0];
         if (headerDot) headerDot.classList.remove('hidden');
         if (loggedOutBox) loggedOutBox.classList.add('hidden');
         if (loggedInBox) loggedInBox.classList.remove('hidden');
         if (emailDisplay) emailDisplay.textContent = currentCloudUser.email;
+        if (usernameInp) usernameInp.value = savedUsername;
       } else {
         if (headerLabel) headerLabel.textContent = 'Sign In';
         if (headerDot) headerDot.classList.add('hidden');
@@ -1983,6 +1995,40 @@
       } finally {
         btn.disabled = false;
         btn.textContent = 'Update Password & Continue';
+      }
+    }
+
+    async function handleSaveUsername(e) {
+      e.preventDefault();
+      if (!supabaseClient || !currentCloudUser) return;
+      const inp = document.getElementById('authUsernameInput');
+      const btn = document.getElementById('authSaveUsernameBtn');
+      const username = (inp ? inp.value : '').trim();
+      if (!username) {
+        showToast('Please enter a username');
+        return;
+      }
+      if (btn) {
+        btn.disabled = true;
+        btn.textContent = 'Saving...';
+      }
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({
+          data: { username }
+        });
+        if (error) throw error;
+        if (data && data.user) {
+          currentCloudUser = data.user;
+        }
+        updateAuthModalUI();
+        showToast('Username updated');
+      } catch (err) {
+        showToast('Error: ' + (err.message || 'Could not save username'));
+      } finally {
+        if (btn) {
+          btn.disabled = false;
+          btn.textContent = 'Save';
+        }
       }
     }
 
