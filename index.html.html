@@ -1,0 +1,3832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LedgerBI — The RBI Compass | Officer Gr. 'B' Tracker</title>
+  <!-- Google Fonts: Inter, JetBrains Mono & Playfair Display -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&family=Playfair+Display:ital,wght@0,600;1,500;1,600&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Chart.js for Interactive Analytics & Progress Diagrams -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+
+  <!-- Supabase JS Client for Multi-User Cloud Auth & Sync -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+            serif: ['Playfair Display', 'Georgia', 'serif'],
+          },
+          colors: {
+            alabaster: {
+              50: '#FAF9F6',
+              100: '#F4F2EC',
+              200: '#E8E4DA',
+              300: '#D8D2C3',
+            },
+            plum: {
+              50: '#EEF2FF',
+              100: '#E0E7FF',
+              500: '#4F46E5',
+              600: '#4338CA',
+              700: '#3730A3',
+              800: '#312E81',
+              900: '#1E1B4B',
+            },
+            coral: {
+              50: '#FFF7ED',
+              100: '#FFEDD5',
+              500: '#F97316',
+              600: '#EA580C',
+              700: '#C2410C',
+            },
+            focus: {
+              lavender: '#A99AFF',
+              violet: '#7865E8',
+              mint: '#BDEFD9',
+              navy: '#25264A',
+              slate: '#62677A',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      background-color: #FAF9F6;
+      color: #18181B;
+      font-family: 'Inter', system-ui, sans-serif;
+    }
+
+    /* Custom smooth scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F4F2EC;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D8D2C3;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #B8B09E;
+    }
+
+    /* Custom Checkbox Matrix Styling */
+    .milestone-cb {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border: 2px solid #D4D4D8;
+      border-radius: 0.375rem;
+      background-color: #FFFFFF;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.16s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+    }
+    .milestone-cb:hover {
+      border-color: #4338CA;
+      background-color: #EEF2FF;
+      transform: scale(1.06);
+    }
+    .milestone-cb:checked {
+      background-color: #059669;
+      border-color: #059669;
+      box-shadow: 0 2px 6px rgba(5, 150, 105, 0.28);
+    }
+    .milestone-cb:checked::after {
+      content: '';
+      width: 0.35rem;
+      height: 0.65rem;
+      border: solid #FFFFFF;
+      border-width: 0 2.2px 2.2px 0;
+      transform: rotate(45deg) translate(-0.5px, -0.5px);
+    }
+
+    /* Revision Checkboxes subtle warm amber accent */
+    .milestone-cb.rev-cb:checked {
+      background-color: #EA580C;
+      border-color: #EA580C;
+      box-shadow: 0 2px 6px rgba(234, 88, 12, 0.25);
+    }
+
+    /* Confidence Range Slider */
+    input[type="range"].conf-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 6px;
+      border-radius: 999px;
+      background: #E8E4DA;
+      outline: none;
+      cursor: pointer;
+    }
+    input[type="range"].conf-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #4338CA;
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"].conf-slider::-webkit-slider-thumb:hover {
+      transform: scale(1.18);
+      background: #F97316;
+    }
+
+    /* Sticky table header & topic column */
+    .tracker-table-wrap {
+      overflow-x: auto;
+      max-width: 100%;
+    }
+    .sticky-col-topic {
+      position: sticky;
+      left: 0;
+      z-index: 10;
+      background-color: inherit;
+    }
+    thead .sticky-col-topic {
+      z-index: 20;
+      background-color: #F4F2EC;
+    }
+
+    /* Smooth Sidebar Transition */
+    #sidebarDrawer {
+      transition: transform 0.26s cubic-bezier(0.4, 0, 0.2, 1), width 0.26s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.2s ease;
+    }
+
+    /* Futuristic Focus Timer Stage */
+    .timer-stage-futuristic {
+      background:
+        radial-gradient(circle at 50% 48%, rgba(28, 25, 66, 0.92) 0%, rgba(18, 18, 44, 0.96) 52%, rgba(10, 11, 26, 0.99) 100%),
+        repeating-linear-gradient(90deg, rgba(169, 154, 255, 0.06) 0px, rgba(169, 154, 255, 0.06) 1px, transparent 1px, transparent 36px),
+        repeating-linear-gradient(0deg, rgba(169, 154, 255, 0.06) 0px, rgba(169, 154, 255, 0.06) 1px, transparent 1px, transparent 36px);
+      border: 1px solid rgba(169, 154, 255, 0.32);
+      box-shadow: inset 0 0 60px rgba(120, 101, 232, 0.22), 0 18px 42px -12px rgba(10, 11, 26, 0.65);
+    }
+    .focus-clock-glow {
+      text-shadow: 0 0 24px rgba(169, 154, 255, 0.55), 0 0 48px rgba(189, 239, 217, 0.25);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-plum-600 selection:text-white">
+
+  <!-- TOP BRAND HEADER (Matches exact reference design with custom LedgerBI logo) -->
+  <header id="appTopHeader" class="sticky top-0 z-30 bg-gradient-to-r from-[#28246A] via-[#312C82] to-[#3B3598] text-white border-b border-indigo-300/20 shadow-md">
+    <div class="max-w-[1600px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-4">
+      
+      <!-- Left: Custom Open-Book + Rising Chart + Orbital Star Logo + White Pill "LedgerBI" + Orange Dot + "The RBI Compass" -->
+      <div class="flex items-center gap-4 min-w-0">
+        <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-[#FFF8EE] via-[#FEF1DC] to-[#FDE4BE] border border-amber-200/90 shadow-md flex items-center justify-center shrink-0 p-1.5" title="LedgerBI">
+          <svg viewBox="0 0 120 120" class="w-full h-full">
+            <defs>
+              <linearGradient id="lbiOrbitGrad" x1="0%" y1="100%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#4338CA"/>
+                <stop offset="55%" stop-color="#0D9488"/>
+                <stop offset="100%" stop-color="#6D28D9"/>
+              </linearGradient>
+              <linearGradient id="lbiBarGrad" x1="0%" y1="100%" x2="0%" y2="0%">
+                <stop offset="0%" stop-color="#4F46E5"/>
+                <stop offset="100%" stop-color="#14B8A6"/>
+              </linearGradient>
+            </defs>
+            <!-- Orbital Swoosh -->
+            <path d="M 62 34 C 24 44, 2 76, 12 96 C 18 107, 36 108, 56 98" fill="none" stroke="url(#lbiOrbitGrad)" stroke-width="5.5" stroke-linecap="round"/>
+            <path d="M 88 26 C 110 22, 118 46, 94 74" fill="none" stroke="url(#lbiOrbitGrad)" stroke-width="5" stroke-linecap="round"/>
+            <!-- Rising Analytics Bars -->
+            <polygon points="44,64 56,57 56,74 44,76" fill="url(#lbiBarGrad)"/>
+            <polygon points="60,54 72,46 72,72 60,74" fill="url(#lbiBarGrad)"/>
+            <polygon points="76,43 88,35 88,70 76,72" fill="url(#lbiBarGrad)"/>
+            <!-- Open Book Upper Pages -->
+            <path d="M 28 68 C 44 68, 56 72, 62 80 C 68 72, 80 68, 96 68 L 102 78 C 84 78, 70 82, 62 90 C 54 82, 40 78, 22 78 Z" fill="#C7D2FE"/>
+            <!-- Open Book Lower Cover -->
+            <path d="M 20 82 C 39 82, 54 86, 62 95 C 70 86, 85 82, 104 82 L 109 92 C 88 92, 72 96, 62 106 C 52 96, 36 92, 15 92 Z" fill="#4F46E5"/>
+            <!-- Four-Point North Star -->
+            <path d="M 64 8 Q 66 26 84 28 Q 66 30 64 48 Q 62 30 44 28 Q 62 26 64 8 Z" fill="#5B21B6"/>
+          </svg>
+        </div>
+
+        <div class="flex flex-col gap-1.5 min-w-0">
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <span class="inline-flex items-center px-3 py-1 rounded-xl bg-white text-[#1E1B4B] font-extrabold text-lg sm:text-xl tracking-tight shadow-xs leading-none">
+              Ledge<span class="text-[#B91C1C]">r</span>BI
+            </span>
+            <span class="w-1.5 h-1.5 rounded-full bg-coral-500 shrink-0"></span>
+            <h1 class="text-lg sm:text-xl font-extrabold tracking-tight text-white leading-none">The RBI Compass</h1>
+          </div>
+          <p class="text-xs sm:text-[13px] text-indigo-100/90 font-medium">Every hour counts, Every topic matters.</p>
+        </div>
+      </div>
+
+      <!-- Center: Slightly Enlarged "2027" Pill Badge -->
+      <div class="hidden md:flex items-center justify-center">
+        <span class="px-5 py-2 rounded-full bg-white/12 border border-white/25 text-sm sm:text-[15px] font-mono font-extrabold tracking-[0.24em] text-white shadow-2xs">
+          2027
+        </span>
+      </div>
+
+      <!-- Right: Single-Line Syllabus Readiness Pill + Sign In Button -->
+      <div class="flex items-center gap-2.5 sm:gap-3 shrink-0">
+        <div class="flex items-center gap-3 bg-white/12 backdrop-blur-xs border border-white/20 px-4 py-2.5 rounded-2xl shadow-inner whitespace-nowrap">
+          <span class="text-[11px] uppercase tracking-wider text-indigo-200 font-bold">Syllabus Readiness</span>
+          <span id="headerOverallPct" class="text-sm sm:text-base font-extrabold text-white font-mono">0%</span>
+          <div class="w-16 sm:w-24 h-2 bg-indigo-950/75 rounded-full overflow-hidden p-0.5 border border-white/15">
+            <div id="headerOverallBar" class="h-full bg-gradient-to-r from-coral-500 to-amber-400 rounded-full transition-all duration-300" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- Student Sign In Button (Positioned to the right of Syllabus Readiness) -->
+        <button
+          id="cloudAuthHeaderBtn"
+          type="button"
+          onclick="openAuthModal()"
+          class="flex items-center gap-2 bg-[#F4F2EC] hover:bg-white border border-white/80 px-3.5 py-2.5 rounded-2xl text-xs font-extrabold text-[#1E1B4B] transition-all cursor-pointer shadow-sm"
+          title="Sign in to save & sync your progress"
+        >
+          <svg class="w-4 h-4 text-[#4338CA] shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" />
+          </svg>
+          <span id="cloudAuthBtnLabel" class="max-w-[115px] sm:max-w-[155px] truncate">Sign In</span>
+          <span id="cloudSyncDot" class="hidden w-2 h-2 rounded-full bg-emerald-500 shrink-0"></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- MOBILE BACKDROP OVERLAY -->
+  <div id="sidebarBackdrop" onclick="toggleSidebar(false)" class="fixed inset-0 bg-zinc-950/40 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+  <!-- MAIN APP SHELL -->
+  <div class="flex-1 max-w-[1600px] w-full mx-auto px-4 sm:px-6 lg:px-8 pt-6 pb-8 flex flex-col lg:flex-row items-start gap-6 relative">
+
+    <!-- LEFT COLUMN: MENU + SETTINGS BAR & NAVIGATION CARD -->
+    <div id="sidebarColumn" class="w-full lg:w-72 shrink-0 flex flex-col gap-3">
+      
+      <!-- Menu & Settings Toggle Row -->
+      <div id="sidebarToggleWrapper" class="inline-flex items-center gap-2 self-start">
+        <button
+          id="sidebarToggleBtn"
+          type="button"
+          onclick="toggleSidebar()"
+          aria-label="Toggle Left Navigation Sidebar"
+          title="Show / Hide Navigation Sidebar"
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-white hover:bg-alabaster-100 text-zinc-800 border border-alabaster-200 shadow-xs transition-all cursor-pointer active:scale-95"
+        >
+          <svg id="sidebarToggleIcon" class="w-4 h-4 text-plum-600" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+          <span class="text-xs font-bold tracking-tight">Menu</span>
+        </button>
+
+        <button
+          id="nav-settings"
+          type="button"
+          onclick="switchView('settings')"
+          aria-label="Settings"
+          title="Settings"
+          class="nav-btn inline-flex items-center justify-center p-2 rounded-xl bg-white hover:bg-alabaster-100 text-zinc-700 border border-alabaster-200 shadow-xs transition-all cursor-pointer active:scale-95"
+        >
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15a3 3 0 100-6 3 3 0 000 6z"/>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- COLLAPSIBLE LEFT SIDEBAR NAVIGATION CARD -->
+      <aside id="sidebarDrawer" class="fixed lg:static top-0 left-0 z-40 lg:z-10 h-screen lg:h-auto w-72 lg:w-full shrink-0 bg-white border-r lg:border border-alabaster-200 lg:rounded-2xl flex flex-col overflow-y-auto lg:overflow-visible shadow-xl lg:shadow-xs -translate-x-full lg:translate-x-0">
+        <div class="p-4 space-y-5">
+          
+          <!-- Mobile Drawer Header -->
+          <div class="flex lg:hidden items-center justify-between pb-2 border-b border-alabaster-200">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-zinc-500">Navigation Menu</span>
+            <button type="button" onclick="toggleSidebar(false)" class="p-1.5 rounded-lg text-zinc-500 hover:bg-alabaster-100">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+              </svg>
+            </button>
+          </div>
+
+          <!-- Command Center Section -->
+          <div>
+            <div class="px-2.5 pb-1.5 text-[11px] font-bold uppercase tracking-wider text-zinc-400">Command Center</div>
+            <div class="space-y-1">
+              <button id="nav-about" type="button" onclick="switchView('about')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer text-left">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.042A8.967 8.967 0 006 3.75c-1.052 0-2.062.18-3 .512v14.25A8.987 8.987 0 016 18c2.305 0 4.408.867 6 2.292m0-14.25a8.966 8.966 0 016-2.292c1.052 0 2.062.18 3 .512v14.25A8.987 8.987 0 0018 18a8.967 8.967 0 00-6 2.292m0-14.25v14.25" />
+                </svg>
+                <span>About LedgerBI</span>
+              </button>
+
+              <button id="nav-dashboard" type="button" onclick="switchView('dashboard')" class="nav-btn w-full flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-semibold bg-plum-600 text-white shadow-xs transition-colors cursor-pointer text-left">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+                </svg>
+                <span>Dashboard &amp; Analytics</span>
+              </button>
+
+              <button id="nav-focus" type="button" onclick="switchView('focus')" class="nav-btn w-full flex items-center justify-between gap-2 px-3 py-2.5 rounded-xl text-sm font-semibold text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer text-left">
+                <span class="flex items-center gap-2.5">
+                  <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6h4.5m4.5 0a9 9 0 11-18 0 9 9 0 0118 0z" />
+                  </svg>
+                  <span>Focus Studio</span>
+                </span>
+                <span id="navFocusTimerBadge" class="hidden text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">00:00:00</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Phase I — Prelims -->
+          <div>
+            <div class="px-2.5 pb-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Phase I — Prelims</span>
+              <span id="phase1Badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-plum-50 text-plum-700">0%</span>
+            </div>
+            <div class="space-y-1">
+              <button id="nav-reasoning" type="button" onclick="switchView('reasoning')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer">
+                <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-plum-600"></span>Reasoning</span>
+                <span id="badge-reasoning" class="text-xs font-mono font-bold text-zinc-500">0%</span>
+              </button>
+              <button id="nav-quants" type="button" onclick="switchView('quants')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer">
+                <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-sky-600"></span>Quants</span>
+                <span id="badge-quants" class="text-xs font-mono font-bold text-zinc-500">0%</span>
+              </button>
+              <button id="nav-english" type="button" onclick="switchView('english')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer">
+                <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-violet-600"></span>English</span>
+                <span id="badge-english" class="text-xs font-mono font-bold text-zinc-500">0%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Phase II — Mains -->
+          <div>
+            <div class="px-2.5 pb-1.5 flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Phase II — Mains</span>
+              <span id="phase2Badge" class="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-coral-50 text-coral-700">0%</span>
+            </div>
+            <div class="space-y-1">
+              <button id="nav-finance" type="button" onclick="switchView('finance')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer">
+                <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-coral-600"></span>Finance</span>
+                <span id="badge-finance" class="text-xs font-mono font-bold text-zinc-500">0%</span>
+              </button>
+              <button id="nav-management" type="button" onclick="switchView('management')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer">
+                <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-amber-600"></span>Management</span>
+                <span id="badge-management" class="text-xs font-mono font-bold text-zinc-500">0%</span>
+              </button>
+              <button id="nav-economics" type="button" onclick="switchView('economics')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer">
+                <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-rose-600"></span>Economics</span>
+                <span id="badge-economics" class="text-xs font-mono font-bold text-zinc-500">0%</span>
+              </button>
+              <button id="nav-social" type="button" onclick="switchView('social')" class="nav-btn w-full flex items-center justify-between px-3 py-2 rounded-xl text-sm font-medium text-zinc-700 hover:bg-alabaster-100 transition-colors cursor-pointer">
+                <span class="flex items-center gap-2.5"><span class="w-2 h-2 rounded-full bg-teal-600"></span>Social Issues</span>
+                <span id="badge-social" class="text-xs font-mono font-bold text-zinc-500">0%</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Attribution right below the last line in menu section -->
+          <div class="pt-3 border-t border-alabaster-200 px-2.5">
+            <p class="text-[11px] font-semibold text-zinc-400 tracking-wide">By Nameet Vyavahare</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- RIGHT WORKSPACE AREA -->
+    <main class="flex-1 min-w-0 space-y-6">
+
+      <!-- VIEW 0: ABOUT LEDGERBI -->
+      <section id="view-about" class="hidden space-y-6">
+        <div class="rounded-3xl bg-gradient-to-br from-[#28246A] via-[#312C82] to-[#3B3598] text-white p-6 sm:p-8 shadow-md">
+          <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider text-amber-300">
+            LedgerBI · Preparation Architecture
+          </span>
+          <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight mt-3">Built for Serious RBI Grade 'B' Aspirants</h2>
+          <p class="text-sm sm:text-base text-indigo-100/90 mt-2 max-w-3xl leading-relaxed">
+            LedgerBI combines a 7-paper spaced-repetition syllabus matrix with a precision Focus Studio timer and multi-device cloud sync so every revision cycle and study hour stays measurable.
+          </p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs">
+            <div class="w-9 h-9 rounded-xl bg-plum-50 text-plum-700 font-extrabold flex items-center justify-center text-sm mb-3">01</div>
+            <h3 class="font-bold text-zinc-900">Spaced Repetition Matrix</h3>
+            <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">Track Phase I speed drills and Phase II Revision 0 through Revision 30 cycles alongside topic-level confidence scores.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs">
+            <div class="w-9 h-9 rounded-xl bg-coral-50 text-coral-700 font-extrabold flex items-center justify-center text-sm mb-3">02</div>
+            <h3 class="font-bold text-zinc-900">Focus Studio &amp; Analytics</h3>
+            <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">Log Stopwatch and Pomodoro deep-work blocks automatically into weekly bar charts, monthly breakdowns, and yearly heatmaps.</p>
+          </div>
+          <div class="bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs">
+            <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 font-extrabold flex items-center justify-center text-sm mb-3">03</div>
+            <h3 class="font-bold text-zinc-900">Cloud Sync &amp; Portability</h3>
+            <p class="text-xs text-zinc-600 mt-1.5 leading-relaxed">Sign in from any laptop or mobile browser to sync your personal progress automatically, or export full JSON backups anytime.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 1: DASHBOARD & ANALYTICS -->
+      <section id="view-dashboard" class="space-y-6">
+        <!-- Hero Banner -->
+        <div class="rounded-3xl bg-gradient-to-r from-[#211E59] via-[#2B2675] to-[#363094] text-white p-6 sm:p-8 shadow-md flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-bold text-amber-300">
+              <span class="w-2 h-2 rounded-full bg-coral-500"></span>
+              <span>LedgerBI Preparation Analytics</span>
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Complete RBI Grade B Syllabus Command</h2>
+            <p class="text-xs sm:text-sm text-indigo-100/90 leading-relaxed">
+              Master every milestone from foundational concepts to final-stage revisions with precision analytics and structured daily focus.
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <button type="button" onclick="switchView('reasoning')" class="px-4 py-2.5 rounded-xl bg-plum-500 hover:bg-plum-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer">
+              ⚡ Open Phase I (Reasoning)
+            </button>
+            <button type="button" onclick="switchView('finance')" class="px-4 py-2.5 rounded-xl bg-coral-500 hover:bg-coral-600 text-white text-xs sm:text-sm font-bold shadow-sm transition-all cursor-pointer">
+              Open Phase II (Finance)
+            </button>
+          </div>
+        </div>
+
+        <!-- Quote Banner -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 px-5 py-3.5 text-center shadow-2xs">
+          <p class="font-serif italic text-sm sm:text-base text-zinc-700">“Romanticise the grind. The results will flirt back.”</p>
+        </div>
+
+        <!-- 4 KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          <div class="bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Overall Completion</span>
+              <span class="px-2 py-0.5 rounded-md bg-plum-50 text-plum-700 text-xs font-mono font-bold">%</span>
+            </div>
+            <div id="kpiOverallPct" class="text-3xl font-extrabold font-mono text-zinc-900 mt-2">0%</div>
+            <div id="kpiOverallSub" class="text-xs text-zinc-500 mt-1">0 of 523 milestones completed</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Phase I Readiness</span>
+              <span class="px-2 py-0.5 rounded-md bg-plum-50 text-plum-700 text-xs font-mono font-bold">P1</span>
+            </div>
+            <div id="kpiPhase1Pct" class="text-3xl font-extrabold font-mono text-plum-600 mt-2">0%</div>
+            <div class="text-xs text-zinc-500 mt-1">Reasoning · Quants · English</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Phase II Readiness</span>
+              <span class="px-2 py-0.5 rounded-md bg-coral-50 text-coral-700 text-xs font-mono font-bold">P2</span>
+            </div>
+            <div id="kpiPhase2Pct" class="text-3xl font-extrabold font-mono text-coral-600 mt-2">0%</div>
+            <div class="text-xs text-zinc-500 mt-1">FM · ESI · Social Issues</div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Avg Topic Confidence</span>
+              <span class="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 text-xs font-mono font-bold">/10</span>
+            </div>
+            <div id="kpiAvgConfidence" class="text-3xl font-extrabold font-mono text-emerald-700 mt-2">5.0</div>
+            <div id="kpiMasteredTopics" class="text-xs text-zinc-500 mt-1">0 of 91 topics at 100%</div>
+          </div>
+        </div>
+
+        <!-- Charts Row 1: Donut + Subject Bar -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs flex flex-col justify-between">
+            <div>
+              <h3 class="font-bold text-zinc-900">Complete Syllabus Progress</h3>
+              <p class="text-xs text-zinc-500 mt-0.5">Aggregate milestone completion across all 7 RBI Grade B papers</p>
+            </div>
+            <div class="relative w-48 h-48 mx-auto my-5">
+              <canvas id="overallDonutChart"></canvas>
+              <div class="absolute inset-0 flex flex-col items-center justify-center pointer-events-none">
+                <span id="donutCenterPct" class="text-2xl font-extrabold font-mono text-zinc-900">0%</span>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Completed</span>
+              </div>
+            </div>
+            <div class="grid grid-cols-2 gap-3 pt-3 border-t border-alabaster-200 text-center">
+              <div>
+                <div class="text-[11px] text-zinc-400 font-semibold">Total Topics</div>
+                <div id="donutTotalTopics" class="text-sm font-extrabold font-mono text-zinc-900">91</div>
+              </div>
+              <div>
+                <div class="text-[11px] text-zinc-400 font-semibold">100% Mastered</div>
+                <div id="donutDoneTopics" class="text-sm font-extrabold font-mono text-emerald-700">0</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs flex flex-col">
+            <div>
+              <h3 class="font-bold text-zinc-900">Subject-by-Subject Completion</h3>
+              <p class="text-xs text-zinc-500 mt-0.5">Percentage completion across Phase I and Phase II modules</p>
+            </div>
+            <div class="flex-1 min-h-[240px] mt-4">
+              <canvas id="subjectBarChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts Row 2: Radar + Phase II Revision Pipeline -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs flex flex-col">
+            <h3 class="font-bold text-zinc-900">Confidence Radar (1–10)</h3>
+            <p class="text-xs text-zinc-500 mt-0.5">Self-assessed retention strength across all 7 papers</p>
+            <div class="flex-1 min-h-[240px] mt-4">
+              <canvas id="confidenceRadarChart"></canvas>
+            </div>
+          </div>
+
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs flex flex-col">
+            <h3 class="font-bold text-zinc-900">Phase II Spaced-Repetition Pipeline</h3>
+            <p class="text-xs text-zinc-500 mt-0.5">Topics completed across Concept Notes, Mind Maps &amp; Rev 0–30 cycles</p>
+            <div class="flex-1 min-h-[240px] mt-4">
+              <canvas id="revisionPipelineChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Subject Quick Cards -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs">
+          <h3 class="font-bold text-zinc-900 mb-4">Paper-Wise Command Matrix</h3>
+          <div id="dashboardSubjectCards" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: FOCUS STUDIO -->
+      <section id="view-focus" class="hidden space-y-6">
+        <!-- Clean Decluttered Header -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-2">
+              <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-coral-50 text-coral-700 text-[11px] font-bold uppercase tracking-wider">
+                <span id="focusStatusDot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                Focus Studio · Chronos HUD
+              </span>
+              <div class="flex flex-wrap items-center gap-2.5">
+                <h2 id="liveDateDisplay" class="text-lg sm:text-xl font-extrabold text-zinc-900">Loading date...</h2>
+                <span class="px-2.5 py-1 rounded-lg bg-alabaster-100 text-xs font-mono font-bold text-zinc-700">Today: <span id="focusTodayTotalBadge" class="text-emerald-700">0h 0m</span></span>
+                <span class="px-2.5 py-1 rounded-lg bg-alabaster-100 text-xs font-mono font-bold text-zinc-700">All-Time: <span id="focusAllTimeBadge" class="text-plum-600">0h 0m</span></span>
+              </div>
+            </div>
+
+            <div class="flex items-center gap-3 bg-alabaster-50 border border-alabaster-200 px-4 py-2.5 rounded-2xl self-start md:self-auto">
+              <div>
+                <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">System Time <span id="liveTimezoneBadge" class="text-coral-600">LOCAL</span></div>
+                <div class="flex items-baseline gap-1 font-mono font-extrabold text-zinc-900">
+                  <span id="liveClockHM" class="text-2xl">00:00</span>
+                  <span class="text-coral-500">:</span>
+                  <span id="liveClockSec" class="text-xl text-emerald-700">00</span>
+                  <span id="liveClockAmPm" class="text-xs text-zinc-500 ml-1">AM</span>
+                </div>
+              </div>
+              <button id="clockFormatToggleBtn" type="button" onclick="toggleClockFormat()" class="px-2.5 py-1.5 rounded-xl bg-white border border-alabaster-200 text-xs font-mono font-bold text-zinc-700 hover:bg-alabaster-100 cursor-pointer">12H</button>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-alabaster-200 text-center">
+            <p class="font-serif italic text-sm sm:text-base text-zinc-600">“Time moves whether you do or not.”</p>
+          </div>
+        </div>
+
+        <!-- Futuristic Timer Stage -->
+        <div class="timer-stage-futuristic rounded-3xl p-6 sm:p-8 text-white space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div class="inline-flex items-center gap-1.5 bg-white/10 p-1 rounded-2xl border border-white/15">
+              <button id="modeBtn-stopwatch" type="button" onclick="setTimerMode('stopwatch')" class="timer-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-focus-violet text-white shadow-sm cursor-pointer">Stopwatch</button>
+              <button id="modeBtn-pomodoro" type="button" onclick="setTimerMode('pomodoro')" class="timer-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-200/80 hover:text-white cursor-pointer">Pomodoro</button>
+              <button id="modeBtn-focus" type="button" onclick="setTimerMode('focus')" class="timer-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-200/80 hover:text-white cursor-pointer">Deep Focus</button>
+            </div>
+
+            <div id="pomodoroConfigBar" class="hidden flex-wrap items-center gap-2 text-xs">
+              <button type="button" onclick="applyPomodoroPreset(25, 5)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-mono font-bold cursor-pointer">25/5</button>
+              <button type="button" onclick="applyPomodoroPreset(50, 10)" class="px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 font-mono font-bold cursor-pointer">50/10</button>
+              <input id="customWorkMinutes" type="number" min="1" max="240" value="25" onchange="handleCustomPomodoroInput()" class="w-14 px-2 py-1 rounded-lg bg-white/10 border border-white/20 text-center font-mono" title="Work Mins" />
+              <span>/</span>
+              <input id="customBreakMinutes" type="number" min="1" max="60" value="5" onchange="handleCustomPomodoroInput()" class="w-14 px-2 py-1 rounded-lg bg-white/10 border border-white/20 text-center font-mono" title="Break Mins" />
+              <button id="pomoPhaseSwitchBtn" type="button" onclick="togglePomodoroPhase()" class="px-3 py-1.5 rounded-lg bg-emerald-500/20 border border-emerald-400/40 text-emerald-200 font-bold cursor-pointer">Work Phase</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <select id="focusSubjectSelect" onchange="handleFocusSubjectChange()" class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm font-semibold text-white focus:outline-none">
+              <option value="General Finance" class="text-zinc-900">General Finance</option>
+              <option value="Management" class="text-zinc-900">Management</option>
+              <option value="Economics" class="text-zinc-900">Economics (ESI)</option>
+              <option value="Social Issues" class="text-zinc-900">Social Issues</option>
+              <option value="Reasoning" class="text-zinc-900">Reasoning</option>
+              <option value="Quantitative Aptitude" class="text-zinc-900">Quantitative Aptitude</option>
+              <option value="English" class="text-zinc-900">English Language</option>
+            </select>
+            <input id="focusTopicInput" list="focusTopicSuggestions" oninput="syncActiveSessionMetadata()" placeholder="Topic / Lecture module..." class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm text-white placeholder-indigo-200/60 focus:outline-none" />
+            <datalist id="focusTopicSuggestions"></datalist>
+            <input id="focusLabelInput" oninput="syncActiveSessionMetadata()" placeholder="Session tag (e.g., Rev 3, Mock Set)..." class="px-3.5 py-2.5 rounded-xl bg-white/10 border border-white/20 text-xs sm:text-sm text-white placeholder-indigo-200/60 focus:outline-none" />
+          </div>
+
+          <div class="flex flex-col items-center justify-center py-4">
+            <div class="relative w-64 h-64 flex items-center justify-center">
+              <svg class="w-full h-full -rotate-90" viewBox="0 0 250 250">
+                <circle cx="125" cy="125" r="114" fill="none" stroke="rgba(255,255,255,0.12)" stroke-width="8" />
+                <circle id="timerProgressRing" cx="125" cy="125" r="114" fill="none" stroke="#A99AFF" stroke-width="8" stroke-linecap="round" stroke-dasharray="716.28" stroke-dashoffset="716.28" />
+              </svg>
+              <div class="absolute inset-0 flex flex-col items-center justify-center text-center">
+                <span id="timerModeCaption" class="text-[11px] font-bold uppercase tracking-widest text-indigo-200">Precision Stopwatch</span>
+                <span id="mainTimerDisplay" class="text-4xl sm:text-5xl font-mono font-extrabold tracking-tight focus-clock-glow mt-1">00:00:00</span>
+                <span id="timerSubCaption" class="hidden text-[11px] font-semibold text-amber-300 mt-1.5">Paused</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+              <button id="btnTimerStart" type="button" onclick="startStudyTimer()" class="px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold text-sm shadow-lg cursor-pointer transition-all">▶ Start Session</button>
+              <button id="btnTimerPause" type="button" onclick="pauseStudyTimer()" class="hidden px-6 py-3 rounded-2xl bg-amber-400 hover:bg-amber-500 text-zinc-950 font-extrabold text-sm shadow-lg cursor-pointer transition-all">❚❚ Pause</button>
+              <button id="btnTimerResume" type="button" onclick="resumeStudyTimer()" class="hidden px-6 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-600 text-zinc-950 font-extrabold text-sm shadow-lg cursor-pointer transition-all">▶ Resume</button>
+              <button id="btnTimerStopSave" type="button" onclick="stopAndSaveSession()" class="hidden px-6 py-3 rounded-2xl bg-plum-500 hover:bg-plum-600 text-white font-extrabold text-sm shadow-lg cursor-pointer transition-all">■ Stop &amp; Save</button>
+              <button type="button" onclick="resetStudyTimer()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/20 text-indigo-100 font-bold text-sm cursor-pointer transition-all">Reset</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weekly Study Analytics -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-zinc-900">Weekly Study Velocity</h3>
+              <p id="weeklyComparisonBadge" class="text-xs font-semibold text-zinc-500 mt-1">No prior week data</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="shiftFocusWeek(-1)" class="px-3 py-1.5 rounded-xl bg-alabaster-100 hover:bg-alabaster-200 text-xs font-bold cursor-pointer">← Prev</button>
+              <span id="weeklyRangeLabel" class="text-xs font-mono font-bold px-3 py-1.5 rounded-xl bg-alabaster-50 border border-alabaster-200">This Week</span>
+              <button type="button" onclick="shiftFocusWeek(1)" class="px-3 py-1.5 rounded-xl bg-alabaster-100 hover:bg-alabaster-200 text-xs font-bold cursor-pointer">Next →</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-alabaster-50 border border-alabaster-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Total Hours</div>
+              <div id="weeklyTotalHours" class="text-2xl font-extrabold font-mono text-zinc-900 mt-1">0h 0m</div>
+            </div>
+            <div class="rounded-2xl bg-alabaster-50 border border-alabaster-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Daily Average</div>
+              <div id="weeklyDailyAvg" class="text-2xl font-extrabold font-mono text-focus-violet mt-1">0h 0m</div>
+            </div>
+            <div class="rounded-2xl bg-alabaster-50 border border-alabaster-200 p-4">
+              <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Peak Day</div>
+              <div id="weeklyBestDay" class="text-lg font-extrabold text-emerald-700 mt-1">—</div>
+              <div id="weeklyBestDayHours" class="text-xs font-mono text-zinc-500">0h 0m logged</div>
+            </div>
+          </div>
+
+          <div class="relative h-60">
+            <canvas id="focusWeeklyBarChart"></canvas>
+            <div id="weeklyEmptyHint" class="hidden absolute inset-0 flex items-center justify-center pointer-events-none">
+              <span class="px-3 py-1.5 rounded-xl bg-alabaster-100 text-xs font-semibold text-zinc-500">Log a session above to populate weekly bars</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Historical Granularity Breakdown -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 id="histChartTitle" class="font-bold text-zinc-900">Monthly Study Breakdown</h3>
+              <p class="text-xs text-zinc-500 mt-0.5">Inspect study consistency across daily, weekly, monthly, or yearly windows</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex bg-alabaster-100 p-1 rounded-xl">
+                <button id="histTab-daily" type="button" onclick="setHistoryGranularity('daily')" class="hist-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-500 cursor-pointer">Daily</button>
+                <button id="histTab-weekly" type="button" onclick="setHistoryGranularity('weekly')" class="hist-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-500 cursor-pointer">Weekly</button>
+                <button id="histTab-monthly" type="button" onclick="setHistoryGranularity('monthly')" class="hist-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-zinc-900 shadow-2xs cursor-pointer">Monthly</button>
+                <button id="histTab-yearly" type="button" onclick="setHistoryGranularity('yearly')" class="hist-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-500 cursor-pointer">Yearly</button>
+              </div>
+              <input id="historyReferenceDate" type="date" onchange="renderHistoricalAnalytics()" class="px-3 py-1.5 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs font-mono font-bold text-zinc-700" />
+            </div>
+          </div>
+
+          <div id="historicalSummaryCards" class="grid grid-cols-2 lg:grid-cols-4 gap-3"></div>
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <div class="lg:col-span-8 h-60">
+              <canvas id="focusHistoricalChart"></canvas>
+            </div>
+            <div class="lg:col-span-4 bg-alabaster-50 rounded-2xl border border-alabaster-200 p-4 space-y-2.5 max-h-60 overflow-y-auto">
+              <div class="text-xs font-bold uppercase tracking-wider text-zinc-500">Subject Allocation</div>
+              <div id="histSubjectBreakdownList" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Consistency Heatmap -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-zinc-900">Annual Consistency Heatmap</h3>
+              <p id="heatmapHoverReadout" class="text-xs text-zinc-500 mt-0.5">Hover or tap any day cell to inspect study hours</p>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="heatmapMonthFilter" onchange="renderCalendarHeatmap()" class="px-3 py-1.5 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs font-bold text-zinc-700">
+                <option value="all">Full Year (12 Months)</option>
+                <option value="0">January</option>
+                <option value="1">February</option>
+                <option value="2">March</option>
+                <option value="3">April</option>
+                <option value="4">May</option>
+                <option value="5">June</option>
+                <option value="6">July</option>
+                <option value="7">August</option>
+                <option value="8">September</option>
+                <option value="9">October</option>
+                <option value="10">November</option>
+                <option value="11">December</option>
+              </select>
+              <select id="heatmapYearSelect" onchange="renderCalendarHeatmap()" class="px-3 py-1.5 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs font-mono font-bold text-zinc-700"></select>
+            </div>
+          </div>
+          <div id="calendarHeatmapGrid"></div>
+        </div>
+
+        <!-- Session History Log -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h3 class="font-bold text-zinc-900">Logged Study Archive</h3>
+              <p id="historyFilteredSummary" class="text-xs font-mono text-zinc-500 mt-0.5">0 sessions · 0h 0m</p>
+            </div>
+            <button type="button" onclick="clearSessionFilters()" class="px-3 py-1.5 rounded-xl bg-alabaster-100 hover:bg-alabaster-200 text-xs font-bold text-zinc-700 cursor-pointer">Clear Filters</button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <input id="sessionSearchInput" oninput="renderSessionHistory()" placeholder="Search topic, label..." class="px-3 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs" />
+            <select id="sessionSubjectFilter" onchange="renderSessionHistory()" class="px-3 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs font-semibold">
+              <option value="ALL">All Subjects</option>
+              <option value="General Finance">General Finance</option>
+              <option value="Management">Management</option>
+              <option value="Economics">Economics</option>
+              <option value="Social Issues">Social Issues</option>
+              <option value="Reasoning">Reasoning</option>
+              <option value="Quantitative Aptitude">Quantitative Aptitude</option>
+              <option value="English">English</option>
+            </select>
+            <input id="sessionDateFrom" type="date" onchange="renderSessionHistory()" class="px-3 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs font-mono" />
+            <input id="sessionDateTo" type="date" onchange="renderSessionHistory()" class="px-3 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs font-mono" />
+          </div>
+          <div id="sessionHistoryContainer" class="overflow-x-auto rounded-xl border border-alabaster-200"></div>
+        </div>
+      </section>
+
+      <!-- VIEW 3: SUBJECT SYLLABUS TRACKER -->
+      <section id="view-subject" class="hidden space-y-5">
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="subjPhasePill" class="px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-plum-50 text-plum-700">Phase I</span>
+              <span id="subjCodePill" class="px-2.5 py-1 rounded-full text-xs font-mono font-bold bg-alabaster-100 text-zinc-700">P1</span>
+              <span id="subjColumnTypeLabel" class="text-xs font-semibold text-zinc-400">4 Custom Milestones</span>
+            </div>
+            <h2 id="subjTitle" class="text-xl sm:text-2xl font-extrabold text-zinc-900">Subject Name</h2>
+            <p id="subjDescription" class="text-xs sm:text-sm text-zinc-600 max-w-2xl"></p>
+          </div>
+
+          <div class="flex items-center gap-3 shrink-0">
+            <div class="px-4 py-2.5 rounded-2xl bg-alabaster-50 border border-alabaster-200 text-center">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Completion</div>
+              <div id="subjHeaderPct" class="text-xl font-extrabold font-mono text-plum-600">0%</div>
+            </div>
+            <div class="px-4 py-2.5 rounded-2xl bg-alabaster-50 border border-alabaster-200 text-center">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Mastered</div>
+              <div id="subjHeaderTopics" class="text-xl font-extrabold font-mono text-zinc-900">0/0</div>
+            </div>
+            <div class="px-4 py-2.5 rounded-2xl bg-alabaster-50 border border-alabaster-200 text-center">
+              <div class="text-[10px] font-bold uppercase tracking-wider text-zinc-400">Confidence</div>
+              <div id="subjHeaderConf" class="text-xl font-extrabold font-mono text-emerald-700">5.0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Search & Filter Toolbar -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-4 shadow-2xs flex flex-wrap items-center justify-between gap-3">
+          <div class="flex flex-wrap items-center gap-2.5 flex-1">
+            <input id="topicSearchInput" oninput="renderSubjectTable()" placeholder="Filter topics or lectures..." class="w-full sm:w-72 px-3.5 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs sm:text-sm focus:outline-none focus:border-plum-600" />
+            <select id="topicStatusFilter" onchange="renderSubjectTable()" class="px-3.5 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs sm:text-sm font-semibold text-zinc-700">
+              <option value="all">All Topics</option>
+              <option value="completed">100% Mastered</option>
+              <option value="in-progress">In Progress</option>
+              <option value="not-started">Not Started</option>
+            </select>
+            <button type="button" onclick="resetSubjectFilter()" class="px-3 py-2 rounded-xl bg-alabaster-100 hover:bg-alabaster-200 text-xs font-bold text-zinc-700 cursor-pointer">Reset</button>
+          </div>
+          <button type="button" onclick="selectSettingsSubject(currentView); switchView('settings')" class="px-3.5 py-2 rounded-xl bg-plum-50 hover:bg-plum-100 text-plum-700 text-xs font-bold cursor-pointer">
+            ⚙ Customize Columns / Topics
+          </button>
+        </div>
+
+        <!-- Matrix Table -->
+        <div class="bg-white rounded-2xl border border-alabaster-200 shadow-2xs overflow-hidden">
+          <div class="tracker-table-wrap">
+            <table class="w-full text-left border-collapse text-xs sm:text-sm">
+              <thead id="subjectTableHead"></thead>
+              <tbody id="subjectTableBody" class="divide-y divide-alabaster-200"></tbody>
+            </table>
+          </div>
+          <div id="emptySubjectMessage" class="hidden p-10 text-center">
+            <p class="text-sm font-bold text-zinc-700">No matching topics found</p>
+            <p class="text-xs text-zinc-500 mt-1">Clear your search filter or add new topics in Settings.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: SETTINGS & SYLLABUS CUSTOMIZER -->
+      <section id="view-settings" class="hidden space-y-6">
+        <div class="bg-white rounded-2xl border border-alabaster-200 p-5 sm:p-6 shadow-2xs flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-zinc-900">Syllabus &amp; Milestone Customizer</h2>
+            <p class="text-xs text-zinc-500 mt-0.5">Customize checkbox columns, add/edit topics, or export JSON backups</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button" onclick="exportBackupJSON()" class="px-4 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold cursor-pointer">↓ Export JSON Backup</button>
+            <label class="px-4 py-2 rounded-xl bg-alabaster-100 hover:bg-alabaster-200 text-zinc-800 text-xs font-bold cursor-pointer">
+              ↑ Import JSON
+              <input type="file" accept=".json" onchange="importBackupJSON(event)" class="hidden" />
+            </label>
+            <button type="button" onclick="openConfirmModal('Reset All Syllabus Progress?', 'This will restore default RBI Grade B topics and clear all checkboxes.', resetAllToDefault)" class="px-4 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+              Reset Defaults
+            </button>
+          </div>
+        </div>
+
+        <div id="settingsSubjectTabs" class="flex flex-wrap gap-2"></div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- Custom Checkbox Columns -->
+          <div class="lg:col-span-5 bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 id="settingsColumnsTitle" class="font-bold text-zinc-900 text-sm">Checkbox Columns</h3>
+              <span id="settingsColumnCount" class="text-xs font-mono text-zinc-500">0 columns</span>
+            </div>
+            <form onsubmit="handleAddSubjectColumn(event)" class="flex flex-wrap items-center gap-2">
+              <input id="newColumnInput" placeholder="New column (e.g., Mock Test)..." class="flex-1 min-w-[140px] px-3 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs" />
+              <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-600 cursor-pointer">
+                <input id="newColumnIsRevision" type="checkbox" class="rounded" />
+                <span>Rev Style</span>
+              </label>
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold cursor-pointer">+ Add</button>
+            </form>
+            <div id="settingsColumnList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+          </div>
+
+          <!-- Custom Topics -->
+          <div class="lg:col-span-7 bg-white rounded-2xl border border-alabaster-200 p-5 shadow-2xs space-y-4">
+            <div class="flex items-center justify-between">
+              <h3 id="settingsListTitle" class="font-bold text-zinc-900 text-sm">Topics</h3>
+              <span id="settingsTopicCount" class="text-xs font-mono text-zinc-500">0 topics</span>
+            </div>
+            <form onsubmit="handleAddTopic(event)" class="flex gap-2">
+              <input id="newTopicInput" placeholder="Add new topic or lecture title..." class="flex-1 px-3.5 py-2 rounded-xl border border-alabaster-200 bg-alabaster-50 text-xs sm:text-sm" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold cursor-pointer">+ Add Topic</button>
+            </form>
+            <div id="settingsTopicList" class="space-y-2 max-h-96 overflow-y-auto"></div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirmModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl border border-alabaster-200 max-w-md w-full p-6 shadow-xl space-y-4">
+      <h3 id="confirmModalTitle" class="text-base font-extrabold text-zinc-900">Confirm Action</h3>
+      <p id="confirmModalBody" class="text-xs sm:text-sm text-zinc-600 leading-relaxed">Are you sure?</p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-alabaster-100 hover:bg-alabaster-200 text-xs font-bold text-zinc-700 cursor-pointer">Cancel</button>
+        <button id="confirmModalActionBtn" type="button" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold cursor-pointer">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CLOUD ACCOUNT AUTH & PASSWORD RECOVERY MODAL -->
+  <div id="authModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-zinc-950/50 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-3xl border border-alabaster-200 max-w-md w-full p-6 shadow-2xl space-y-5">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-plum-600">Multi-Device Sync</span>
+          <h3 class="text-lg font-extrabold text-zinc-900">Aspirant Cloud Account</h3>
+        </div>
+        <button type="button" onclick="closeAuthModal()" class="p-1.5 rounded-xl text-zinc-400 hover:text-zinc-700 hover:bg-alabaster-100 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Signed-Out / Sign-In / Sign-Up / Reset View -->
+      <div id="authLoggedOutBox" class="space-y-4">
+        <div class="grid grid-cols-2 gap-1.5 bg-alabaster-100 p-1 rounded-xl">
+          <button id="authTabSignIn" type="button" onclick="switchAuthMode('signin')" class="py-1.5 rounded-lg text-xs font-bold bg-white text-zinc-900 shadow-2xs cursor-pointer transition-all">Sign In</button>
+          <button id="authTabSignUp" type="button" onclick="switchAuthMode('signup')" class="py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 cursor-pointer transition-all">Create Account</button>
+        </div>
+
+        <form onsubmit="handleCloudAuthSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">Email Address</label>
+            <input id="authEmailInput" type="email" required placeholder="aspirant@example.com" class="w-full px-3.5 py-2.5 rounded-xl border border-alabaster-200 bg-alabaster-50 text-sm focus:outline-none focus:border-plum-600" />
+          </div>
+          <div>
+            <div class="flex items-center justify-between mb-1">
+              <label class="block text-xs font-bold text-zinc-700">Password (min 6 characters)</label>
+              <button type="button" id="forgotPasswordTrigger" onclick="switchAuthMode('reset')" class="text-[11px] font-bold text-plum-600 hover:underline cursor-pointer">
+                Forgot password?
+              </button>
+            </div>
+            <input id="authPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-alabaster-200 bg-alabaster-50 text-sm focus:outline-none focus:border-plum-600" />
+          </div>
+          <div id="authSuccessMsg" class="hidden text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-2 rounded-xl"></div>
+          <div id="authErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+          <button id="authSubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-sm font-bold shadow-xs transition-colors cursor-pointer">
+            Sign In &amp; Sync Progress
+          </button>
+        </form>
+      </div>
+
+      <!-- Password Recovery View (Opens automatically when user clicks email reset link) -->
+      <div id="authUpdatePasswordBox" class="hidden space-y-4">
+        <div class="p-3.5 rounded-2xl bg-plum-50/80 border border-plum-200 text-xs text-plum-900 font-medium">
+          Enter a new password below to regain full access to your LedgerBI Cloud account.
+        </div>
+        <form onsubmit="handleUpdatePasswordSubmit(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-bold text-zinc-700 mb-1">New Password (min 6 characters)</label>
+            <input id="newRecoveryPasswordInput" type="password" required minlength="6" placeholder="••••••••" class="w-full px-3.5 py-2.5 rounded-xl border border-alabaster-200 bg-alabaster-50 text-sm focus:outline-none focus:border-plum-600" />
+          </div>
+          <div id="recoveryErrorMsg" class="hidden text-xs font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3 py-2 rounded-xl"></div>
+          <button id="recoverySubmitBtn" type="submit" class="w-full py-2.5 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-sm font-bold shadow-xs transition-colors cursor-pointer">
+            Update Password &amp; Continue
+          </button>
+        </form>
+      </div>
+
+      <!-- Signed-In View: Account Status & Manual Sync / Sign Out -->
+      <div id="authLoggedInBox" class="hidden space-y-4">
+        <div class="p-4 rounded-2xl bg-emerald-50/80 border border-emerald-200 space-y-1">
+          <div class="flex items-center gap-2 text-xs font-bold text-emerald-800">
+            <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+            <span>Connected to LedgerBI Cloud</span>
+          </div>
+          <div id="authCurrentUserEmail" class="text-sm font-mono font-bold text-zinc-900 break-all">user@example.com</div>
+          <div id="authLastSyncLabel" class="text-[11px] text-emerald-700">Auto-sync active</div>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-2.5">
+          <button type="button" onclick="forcePushCloudProgress()" class="flex-1 py-2.5 px-4 rounded-xl bg-plum-600 hover:bg-plum-700 text-white text-xs font-bold cursor-pointer">
+            ↻ Sync Now
+          </button>
+          <button type="button" onclick="handleCloudSignOut()" class="py-2.5 px-4 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold cursor-pointer">
+            Sign Out
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toastBanner" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200">
+    <div class="bg-zinc-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-coral-500"></span>
+      <span id="toastText">Saved</span>
+    </div>
+  </div>
+
+  <!-- ========================================================= -->
+  <!-- APPLICATION STATE, STORAGE & ANALYTICS ENGINE             -->
+  <!-- ========================================================= -->
+  <script>
+    const STORAGE_KEY = 'ledgerbi_rbi_compass_v1';
+    const FOCUS_SESSIONS_LS_KEY = 'ledgerbi_focus_sessions_v1';
+    const ACTIVE_TIMER_LS_KEY = 'ledgerbi_active_timer_v1';
+    const SIDEBAR_STATE_KEY = 'ledgerbi_sidebar_collapsed_v1';
+    const CLOCK_24H_KEY = 'ledgerbi_clock_24h_v1';
+
+    // Supabase Cloud Configuration
+    const SUPABASE_URL = 'https://gqsdaurzdwonkisicfdv.supabase.co';
+    const SUPABASE_PUBLISHABLE_KEY = 'sb_publishable_sUnm9atqjH8S_-5A25f_5w_OqbIKQeW';
+    const supabaseClient = (window.supabase && typeof window.supabase.createClient === 'function')
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY)
+      : null;
+    let currentCloudUser = null;
+    let authModalMode = 'signin';
+    let cloudSyncDebounce = null;
+
+    // Column Schemas for Phase I vs Phase II
+    const PHASE_1_COLUMNS = [
+      { key: 'shortNotes', label: 'Short Notes', isRevision: false },
+      { key: 'lecQuestions', label: 'Lecture Questions', isRevision: false },
+      { key: 'practice', label: 'Practice', isRevision: false },
+      { key: 'pyqs', label: 'PYQs', isRevision: false }
+    ];
+
+    const PHASE_2_COLUMNS = [
+      { key: 'conceptNotes', label: 'Concept Notes', isRevision: false },
+      { key: 'mindMaps', label: 'Mind Maps', isRevision: false },
+      { key: 'rev0', label: 'Revision 0', isRevision: true },
+      { key: 'rev1', label: 'Revision 1', isRevision: true },
+      { key: 'rev3', label: 'Revision 3', isRevision: true },
+      { key: 'rev7', label: 'Revision 7', isRevision: true },
+      { key: 'rev15', label: 'Revision 15', isRevision: true },
+      { key: 'rev30', label: 'Revision 30', isRevision: true },
+      { key: 'quiz', label: 'Quiz', isRevision: false },
+      { key: 'pyqCheck', label: 'PYQ Check', isRevision: false }
+    ];
+
+    // Subject Metadata
+    const SUBJECT_META = {
+      reasoning: {
+        id: 'reasoning',
+        name: 'Reasoning',
+        shortName: 'Reasoning',
+        code: 'P1 · REAS',
+        phase: 1,
+        phaseLabel: 'Phase I — Prelims',
+        accent: '#4338CA',
+        description: 'Speed & accuracy drills across puzzles, seating arrangements, syllogisms, critical reasoning, and machine input-output.'
+      },
+      quants: {
+        id: 'quants',
+        name: 'Quantitative Aptitude',
+        shortName: 'Quants',
+        code: 'P1 · QA',
+        phase: 1,
+        phaseLabel: 'Phase I — Prelims',
+        accent: '#0284C7',
+        description: 'Arithmetic foundations, data interpretation sets, quadratic equations, and number series speed mastery.'
+      },
+      english: {
+        id: 'english',
+        name: 'English Language',
+        shortName: 'English',
+        code: 'P1 · ENG',
+        phase: 1,
+        phaseLabel: 'Phase I — Prelims',
+        accent: '#7C3AED',
+        description: 'Reading comprehension accuracy, editorial vocabulary, para-jumbles, cloze tests, and error spotting.'
+      },
+      finance: {
+        id: 'finance',
+        name: 'General Finance',
+        shortName: 'Finance',
+        code: 'P2 · FM-A',
+        phase: 2,
+        phaseLabel: 'Phase II — FM Paper',
+        accent: '#EA580C',
+        description: 'Financial system regulators, banking structure, financial markets, risk management, union budget, and fintech.'
+      },
+      management: {
+        id: 'management',
+        name: 'Management',
+        shortName: 'Management',
+        code: 'P2 · FM-B',
+        phase: 2,
+        phaseLabel: 'Phase II — FM Paper',
+        accent: '#D97706',
+        description: 'Fundamentals of management, organizational behavior, motivation, leadership, communication, and corporate governance.'
+      },
+      economics: {
+        id: 'economics',
+        name: 'Economics (ESI)',
+        shortName: 'Economics',
+        code: 'P2 · ESI-A',
+        phase: 2,
+        phaseLabel: 'Phase II — ESI Paper',
+        accent: '#E11D48',
+        description: 'Growth & development, macroeconomic policy, monetary & fiscal policy, balance of payments, and international institutions.'
+      },
+      social: {
+        id: 'social',
+        name: 'Social Issues',
+        shortName: 'Social Issues',
+        code: 'P2 · ESI-B',
+        phase: 2,
+        phaseLabel: 'Phase II — ESI Paper',
+        accent: '#0D9488',
+        description: 'Demographic trends, urbanization, education & health policy, social justice, poverty alleviation, and employment schemes.'
+      }
+    };
+
+    const SUBJECT_ORDER = ['reasoning', 'quants', 'english', 'finance', 'management', 'economics', 'social'];
+
+    // Default RBI Grade B Curriculum Topics
+    const DEFAULT_SYLLABUS = {
+      reasoning: [
+        'Alphanumeric & Symbol Series',
+        'Coding-Decoding (New Pattern & Conditional)',
+        'Blood Relations & Family Tree Puzzles',
+        'Direction Sense & Coded Directions',
+        'Order, Ranking & Comparison',
+        'Inequalities (Direct & Coded)',
+        'Syllogisms (Only a Few, Reverse & Coded)',
+        'Linear Seating Arrangement (Single & Dual Row)',
+        'Circular, Square & Triangular Seating Arrangement',
+        'Floor, Flat & Box-Based Complex Puzzles',
+        'Scheduling (Day, Month, Year & Age Puzzles)',
+        'Machine Input-Output (Number & Word Shifting)',
+        'Data Sufficiency (2 & 3 Statements)',
+        'Critical Reasoning: Statement & Assumptions',
+        'Critical Reasoning: Course of Action & Cause-Effect',
+        'Critical Reasoning: Strong/Weak Arguments & Inference'
+      ],
+      quants: [
+        'Simplification, Approximation & Vedic Speed Math',
+        'Number Series (Missing & Wrong Number Patterns)',
+        'Quadratic Equations & Quantity Comparison (Q1 vs Q2)',
+        'Percentage, Ratio & Proportion Foundations',
+        'Average, Mixture & Alligation',
+        'Profit, Loss & Discount',
+        'Simple & Compound Interest',
+        'Time, Work & Pipes-Cisterns',
+        'Time, Speed, Distance, Boats & Trains',
+        'Permutation, Combination & Probability',
+        'Mensuration (2D & 3D Geometry)',
+        'Tabular & Line Graph Data Interpretation',
+        'Bar, Pie & Radar Chart Data Interpretation',
+        'Caselet DI (Venn Diagram & Arithmetic Based)',
+        'Missing Data Interpretation & Data Sufficiency'
+      ],
+      english: [
+        'Editorial Reading Comprehension (Economy & Finance)',
+        'Inference, Tone & Theme Identification in RC',
+        'Grammar: Subject-Verb Agreement & Tenses',
+        'Grammar: Prepositions, Conjunctions & Modifiers',
+        'Error Spotting & Sentence Improvement',
+        'Para Jumbles & Odd Sentence Out',
+        'Cloze Test (Single & Double Fillers)',
+        'Phrase Replacement & Idioms/Phrasal Verbs',
+        'Word Swap, Word Usage & Contextual Vocabulary',
+        'Sentence Connectors & Starters',
+        'Paragraph Completion & Summary Writing'
+      ],
+      finance: [
+        'Lecture 1: Financial System & Regulators (RBI, SEBI, IRDAI, PFRDA)',
+        'Lecture 2: Reserve Bank of India — Functions & Monetary Policy Conduct',
+        'Lecture 3: Banking System in India — Structure, PSBs, Private & Foreign Banks',
+        'Lecture 4: Development Financial Institutions (NABARD, SIDBI, NHB, EXIM, NaBFID)',
+        'Lecture 5: Non-Banking Financial Companies (NBFCs) & Scale-Based Regulation',
+        'Lecture 6: Primary & Secondary Markets (Money Market & Capital Market)',
+        'Lecture 7: Bond Market, G-Secs, Yield Curve & Debt Instruments',
+        'Lecture 8: Derivatives Market (Forwards, Futures, Options & Swaps)',
+        'Lecture 9: Financial Inclusion, Priority Sector Lending & Payment Systems (UPI/CBDC)',
+        'Lecture 10: Risk Management in Banking (Basel III Norms, CRAR, NPA & PCA)',
+        'Lecture 11: Public Finance, Fiscal Policy & FRBM Act',
+        'Lecture 12: Union Budget, Economic Survey & Finance Commission',
+        'Lecture 13: Inflation — Measurement, Drivers & Inflation Targeting',
+        'Lecture 14: Corporate Governance in Banking & Financial Sector',
+        'Lecture 15: FinTech, Digital Lending & Cyber Security in Finance'
+      ],
+      management: [
+        'Lecture 1: Fundamentals of Management — Nature, Scope & Evolution',
+        'Lecture 2: Management Functions — Planning, Organizing, Staffing, Directing & Controlling',
+        'Lecture 3: Organizational Structure, Design & Span of Control',
+        'Lecture 4: Organizational Behavior — Personality, Perception & Attitudes',
+        'Lecture 5: Motivation Theories (Maslow, Herzberg, McGregor, Vroom, Equity)',
+        'Lecture 6: Leadership Styles, Theories & Emotional Intelligence',
+        'Lecture 7: Group Dynamics, Team Building & Conflict Management',
+        'Lecture 8: Organizational Change, Development & Culture',
+        'Lecture 9: Communication — Process, Channels, Barriers & Effectiveness',
+        'Lecture 10: Human Resource Development (HRD) & Performance Appraisal',
+        'Lecture 11: Business Ethics, Values & Corporate Social Responsibility (CSR)',
+        'Lecture 12: Corporate Governance — Mechanisms, Committees & Whistleblowing'
+      ],
+      economics: [
+        'Lecture 1: Growth & Development — Measurement (GDP, GNP, HDI, MPI)',
+        'Lecture 2: Poverty Alleviation & Employment Generation in India',
+        'Lecture 3: Sustainable Development & Environmental Economics (SDGs, Climate Finance)',
+        'Lecture 4: Economic Reforms in India — 1991 LPG, Privatization & Disinvestment',
+        'Lecture 5: Industrial & Labour Policy in India',
+        'Lecture 6: Monetary & Fiscal Policy — Tools, Transmission & Coordination',
+        'Lecture 7: Indian Agriculture — MSP, Food Security, e-NAM & Rural Credit',
+        'Lecture 8: Services & Infrastructure Sector (PLI, PM Gati Shakti)',
+        'Lecture 9: Balance of Payments (BoP), Exchange Rate & Forex Reserves',
+        'Lecture 10: Foreign Trade Policy, WTO & Free Trade Agreements',
+        'Lecture 11: International Economic Institutions (IMF, World Bank, ADB, NDB, AIIB)',
+        'Lecture 12: Regional Economic Cooperation (BRICS, G20, ASEAN, SAARC)'
+      ],
+      social: [
+        'Lecture 1: Multiculturalism & Demographic Trends in India (Census & NFHS)',
+        'Lecture 2: Urbanization & Migration — Smart Cities & Urban Governance',
+        'Lecture 3: Gender Issues, Women Empowerment & Financial Inclusion',
+        'Lecture 4: Social Justice — Positive Discrimination & Welfare of Vulnerable Sections',
+        'Lecture 5: Social Movements & Civil Society in India',
+        'Lecture 6: Indian Political System & Democratic Institutions',
+        'Lecture 7: Human Development — National Education Policy (NEP 2020)',
+        'Lecture 8: Public Health Infrastructure, Ayushman Bharat & Nutrition Missions',
+        'Lecture 9: Flagship Government Schemes — Rural & Urban Welfare',
+        'Lecture 10: Social Sector Reports & Indices (UNDP, NITI Aayog, World Bank)'
+      ]
+    };
+
+    // Runtime Application State
+    let appState = null;
+    let currentView = 'dashboard';
+    let settingsSelectedSubject = 'finance';
+    let confirmCallback = null;
+    let isSidebarCollapsed = false;
+
+    // Chart.js Instances
+    let donutChartInstance = null;
+    let barChartInstance = null;
+    let radarChartInstance = null;
+    let pipelineChartInstance = null;
+    let focusWeeklyChartInstance = null;
+    let focusHistoricalChartInstance = null;
+
+    // Focus Studio State
+    let focusSessions = [];
+    let clockUse24H = false;
+    let clockIntervalId = null;
+    let timerTickIntervalId = null;
+    let focusWeekOffset = 0;
+    let historyGranularity = 'monthly';
+
+    let activeTimer = {
+      status: 'idle',
+      mode: 'stopwatch',
+      subject: 'General Finance',
+      topic: '',
+      label: '',
+      pomodoroWorkMins: 25,
+      pomodoroBreakMins: 5,
+      pomodoroPhase: 'work',
+      targetDurationMs: 25 * 60 * 1000,
+      accumulatedMs: 0,
+      lastResumeTimestamp: null,
+      sessionStartTimestamp: null
+    };
+
+    // =========================================================
+    // INDEXEDDB + LOCALSTORAGE PERSISTENT STUDY ARCHIVE ENGINE
+    // =========================================================
+    const IDB_NAME = 'LedgerBI_FocusArchive_DB';
+    const IDB_VERSION = 1;
+    const IDB_STORE = 'study_sessions';
+
+    function openFocusDB() {
+      return new Promise((resolve, reject) => {
+        if (!window.indexedDB) {
+          reject(new Error('IndexedDB unavailable'));
+          return;
+        }
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains(IDB_STORE)) {
+            const store = db.createObjectStore(IDB_STORE, { keyPath: 'id' });
+            store.createIndex('dateKey', 'dateKey', { unique: false });
+            store.createIndex('subject', 'subject', { unique: false });
+          }
+        };
+        req.onsuccess = (e) => resolve(e.target.result);
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function loadPersistentStudySessions() {
+      let lsSessions = [];
+      try {
+        const raw = localStorage.getItem(FOCUS_SESSIONS_LS_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (Array.isArray(parsed)) lsSessions = parsed;
+        }
+      } catch (e) {}
+
+      let idbSessions = [];
+      try {
+        const db = await openFocusDB();
+        idbSessions = await new Promise((resolve) => {
+          const tx = db.transaction(IDB_STORE, 'readonly');
+          const store = tx.objectStore(IDB_STORE);
+          const getAllReq = store.getAll();
+          getAllReq.onsuccess = () => resolve(getAllReq.result || []);
+          getAllReq.onerror = () => resolve([]);
+        });
+      } catch (e) {}
+
+      const mergedMap = new Map();
+      [...lsSessions, ...idbSessions].forEach(s => {
+        if (s && s.id) mergedMap.set(s.id, s);
+      });
+
+      focusSessions = Array.from(mergedMap.values()).sort((a, b) => (b.startTimestamp || 0) - (a.startTimestamp || 0));
+      await syncAllSessionsToStorage();
+    }
+
+    async function syncAllSessionsToStorage() {
+      try {
+        localStorage.setItem(FOCUS_SESSIONS_LS_KEY, JSON.stringify(focusSessions));
+      } catch (e) {}
+
+      try {
+        const db = await openFocusDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        const store = tx.objectStore(IDB_STORE);
+        store.clear();
+        focusSessions.forEach(s => store.put(s));
+      } catch (e) {}
+
+      scheduleCloudSync();
+    }
+
+    async function persistSingleSession(sessionObj) {
+      const idx = focusSessions.findIndex(s => s.id === sessionObj.id);
+      if (idx >= 0) {
+        focusSessions[idx] = sessionObj;
+      } else {
+        focusSessions.unshift(sessionObj);
+      }
+      focusSessions.sort((a, b) => (b.startTimestamp || 0) - (a.startTimestamp || 0));
+
+      try {
+        localStorage.setItem(FOCUS_SESSIONS_LS_KEY, JSON.stringify(focusSessions));
+      } catch (e) {}
+
+      try {
+        const db = await openFocusDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).put(sessionObj);
+      } catch (e) {}
+
+      scheduleCloudSync();
+    }
+
+    async function removeSingleSession(sessionId) {
+      focusSessions = focusSessions.filter(s => s.id !== sessionId);
+      try {
+        localStorage.setItem(FOCUS_SESSIONS_LS_KEY, JSON.stringify(focusSessions));
+      } catch (e) {}
+
+      try {
+        const db = await openFocusDB();
+        const tx = db.transaction(IDB_STORE, 'readwrite');
+        tx.objectStore(IDB_STORE).delete(sessionId);
+      } catch (e) {}
+
+      scheduleCloudSync();
+    }
+
+    function saveActiveTimerSnapshot() {
+      try {
+        localStorage.setItem(ACTIVE_TIMER_LS_KEY, JSON.stringify(activeTimer));
+      } catch (e) {}
+    }
+
+    function loadActiveTimerSnapshot() {
+      try {
+        const raw = localStorage.getItem(ACTIVE_TIMER_LS_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          activeTimer = { ...activeTimer, ...parsed };
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // DATE & DURATION FORMATTING HELPERS
+    // =========================================================
+    function getLocalDateKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function parseLocalDateKey(dateKey) {
+      const [y, m, d] = dateKey.split('-').map(Number);
+      return new Date(y, m - 1, d);
+    }
+
+    function formatDurationHM(totalSeconds) {
+      const secs = Math.max(0, Math.round(totalSeconds || 0));
+      const h = Math.floor(secs / 3600);
+      const m = Math.floor((secs % 3600) / 60);
+      return `${h}h ${m}m`;
+    }
+
+    function formatDurationHMS(totalMs) {
+      const totalSecs = Math.max(0, Math.floor((totalMs || 0) / 1000));
+      const h = Math.floor(totalSecs / 3600);
+      const m = Math.floor((totalSecs % 3600) / 60);
+      const s = totalSecs % 60;
+      return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+
+    function formatClockTimeShort(ts) {
+      if (!ts) return '—';
+      const d = new Date(ts);
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    }
+
+    // =========================================================
+    // COLLAPSIBLE SIDEBAR CONTROLS
+    // =========================================================
+    function initSidebarState() {
+      try {
+        const saved = localStorage.getItem(SIDEBAR_STATE_KEY);
+        if (saved === 'true' && window.innerWidth >= 1024) {
+          isSidebarCollapsed = true;
+        }
+      } catch (e) {}
+      applySidebarDOM();
+    }
+
+    function toggleSidebar(forceState) {
+      if (typeof forceState === 'boolean') {
+        isSidebarCollapsed = !forceState;
+      } else {
+        isSidebarCollapsed = !isSidebarCollapsed;
+      }
+      try {
+        localStorage.setItem(SIDEBAR_STATE_KEY, String(isSidebarCollapsed));
+      } catch (e) {}
+      applySidebarDOM();
+    }
+
+    function applySidebarDOM() {
+      const drawer = document.getElementById('sidebarDrawer');
+      const sidebarCol = document.getElementById('sidebarColumn');
+      const backdrop = document.getElementById('sidebarBackdrop');
+      const settingsShortcut = document.getElementById('nav-settings');
+      if (!drawer) return;
+
+      const isDesktop = window.innerWidth >= 1024;
+      if (isSidebarCollapsed) {
+        drawer.classList.add('-translate-x-full', 'lg:hidden');
+        drawer.classList.remove('lg:translate-x-0');
+        if (sidebarCol) {
+          sidebarCol.classList.remove('lg:w-72');
+          sidebarCol.classList.add('lg:w-auto');
+        }
+        if (backdrop) backdrop.classList.add('hidden');
+        if (settingsShortcut) settingsShortcut.classList.add('hidden');
+      } else {
+        drawer.classList.remove('-translate-x-full', 'lg:hidden');
+        drawer.classList.add('lg:translate-x-0');
+        if (sidebarCol) {
+          sidebarCol.classList.remove('lg:w-auto');
+          sidebarCol.classList.add('lg:w-72');
+        }
+        if (settingsShortcut) settingsShortcut.classList.remove('hidden');
+        if (!isDesktop && backdrop) {
+          backdrop.classList.remove('hidden');
+        } else if (backdrop) {
+          backdrop.classList.add('hidden');
+        }
+      }
+    }
+
+    window.addEventListener('resize', () => {
+      applySidebarDOM();
+    });
+
+    // =========================================================
+    // SYLLABUS STATE & PER-SUBJECT COLUMN HELPERS
+    // =========================================================
+    function getDefaultColumnsForSubject(subjId) {
+      const meta = SUBJECT_META[subjId];
+      const baseCols = (meta && meta.phase === 1) ? PHASE_1_COLUMNS : PHASE_2_COLUMNS;
+      return baseCols.map(c => ({ ...c }));
+    }
+
+    function getSubjectColumns(subjId) {
+      const subjData = appState && appState.subjects ? appState.subjects[subjId] : null;
+      if (subjData && Array.isArray(subjData.columns) && subjData.columns.length > 0) {
+        return subjData.columns;
+      }
+      const cols = getDefaultColumnsForSubject(subjId);
+      if (subjData) subjData.columns = cols;
+      return cols;
+    }
+
+    function createDefaultState() {
+      const state = { subjects: {} };
+      SUBJECT_ORDER.forEach(subjId => {
+        const cols = getDefaultColumnsForSubject(subjId);
+        state.subjects[subjId] = {
+          columns: cols,
+          topics: DEFAULT_SYLLABUS[subjId].map((title, idx) => {
+            const checks = {};
+            cols.forEach(c => { checks[c.key] = false; });
+            return {
+              id: `${subjId}_${idx + 1}_${Date.now().toString(36)}`,
+              title,
+              checks,
+              confidence: 5
+            };
+          })
+        };
+      });
+      return state;
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.subjects) return createDefaultState();
+
+        SUBJECT_ORDER.forEach(subjId => {
+          if (!parsed.subjects[subjId] || !Array.isArray(parsed.subjects[subjId].topics)) {
+            const cols = getDefaultColumnsForSubject(subjId);
+            parsed.subjects[subjId] = {
+              columns: cols,
+              topics: DEFAULT_SYLLABUS[subjId].map((title, idx) => {
+                const checks = {};
+                cols.forEach(c => { checks[c.key] = false; });
+                return { id: `${subjId}_${idx + 1}`, title, checks, confidence: 5 };
+              })
+            };
+          } else {
+            if (!Array.isArray(parsed.subjects[subjId].columns) || parsed.subjects[subjId].columns.length === 0) {
+              parsed.subjects[subjId].columns = getDefaultColumnsForSubject(subjId);
+            }
+            const cols = parsed.subjects[subjId].columns;
+            parsed.subjects[subjId].topics.forEach(t => {
+              if (!t.checks) t.checks = {};
+              cols.forEach(c => {
+                if (typeof t.checks[c.key] !== 'boolean') t.checks[c.key] = false;
+              });
+              if (typeof t.confidence !== 'number') t.confidence = 5;
+            });
+          }
+        });
+        return parsed;
+      } catch (e) {
+        return createDefaultState();
+      }
+    }
+
+    function saveState(showFeedback = false) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        if (showFeedback) showToast('Progress saved');
+      } catch (e) {}
+      scheduleCloudSync();
+    }
+
+    // =========================================================
+    // SUPABASE MULTI-USER CLOUD AUTH & SYNC ENGINE
+    // =========================================================
+    function openAuthModal() {
+      const modal = document.getElementById('authModal');
+      if (!modal) return;
+      updateAuthModalUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeAuthModal() {
+      const modal = document.getElementById('authModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function switchAuthMode(mode) {
+      authModalMode = mode;
+      const btnIn = document.getElementById('authTabSignIn');
+      const btnUp = document.getElementById('authTabSignUp');
+      const passInput = document.getElementById('authPasswordInput');
+      const passWrapper = passInput ? passInput.closest('div') : null;
+      const forgotBtn = document.getElementById('forgotPasswordTrigger');
+      const submitBtn = document.getElementById('authSubmitBtn');
+      const errBox = document.getElementById('authErrorMsg');
+      const okBox = document.getElementById('authSuccessMsg');
+      if (errBox) errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
+
+      if (mode === 'signin') {
+        btnIn.className = 'py-1.5 rounded-lg text-xs font-bold bg-white text-zinc-900 shadow-2xs cursor-pointer transition-all';
+        btnUp.className = 'py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 cursor-pointer transition-all';
+        if (passWrapper) passWrapper.classList.remove('hidden');
+        if (passInput) passInput.required = true;
+        if (forgotBtn) forgotBtn.classList.remove('hidden');
+        submitBtn.textContent = 'Sign In & Sync Progress';
+      } else if (mode === 'signup') {
+        btnUp.className = 'py-1.5 rounded-lg text-xs font-bold bg-white text-zinc-900 shadow-2xs cursor-pointer transition-all';
+        btnIn.className = 'py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 cursor-pointer transition-all';
+        if (passWrapper) passWrapper.classList.remove('hidden');
+        if (passInput) passInput.required = true;
+        if (forgotBtn) forgotBtn.classList.add('hidden');
+        submitBtn.textContent = 'Create Account & Save Progress';
+      } else if (mode === 'reset') {
+        btnIn.className = 'py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 cursor-pointer transition-all';
+        btnUp.className = 'py-1.5 rounded-lg text-xs font-bold text-zinc-600 hover:text-zinc-900 cursor-pointer transition-all';
+        if (passWrapper) passWrapper.classList.add('hidden');
+        if (passInput) passInput.required = false;
+        submitBtn.textContent = 'Send Password Reset Link';
+      }
+    }
+
+    function updateAuthModalUI() {
+      const headerLabel = document.getElementById('cloudAuthBtnLabel');
+      const headerDot = document.getElementById('cloudSyncDot');
+      const loggedOutBox = document.getElementById('authLoggedOutBox');
+      const loggedInBox = document.getElementById('authLoggedInBox');
+      const updatePassBox = document.getElementById('authUpdatePasswordBox');
+      const emailDisplay = document.getElementById('authCurrentUserEmail');
+
+      if (updatePassBox) updatePassBox.classList.add('hidden');
+
+      if (currentCloudUser) {
+        if (headerLabel) headerLabel.textContent = currentCloudUser.email.split('@')[0];
+        if (headerDot) headerDot.classList.remove('hidden');
+        if (loggedOutBox) loggedOutBox.classList.add('hidden');
+        if (loggedInBox) loggedInBox.classList.remove('hidden');
+        if (emailDisplay) emailDisplay.textContent = currentCloudUser.email;
+      } else {
+        if (headerLabel) headerLabel.textContent = 'Sign In';
+        if (headerDot) headerDot.classList.add('hidden');
+        if (loggedOutBox) loggedOutBox.classList.remove('hidden');
+        if (loggedInBox) loggedInBox.classList.add('hidden');
+      }
+    }
+
+    async function handleCloudAuthSubmit(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showToast('Cloud library still loading, please retry');
+        return;
+      }
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const errBox = document.getElementById('authErrorMsg');
+      const okBox = document.getElementById('authSuccessMsg');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      errBox.classList.add('hidden');
+      if (okBox) okBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = authModalMode === 'reset'
+        ? 'Sending reset email...'
+        : (authModalMode === 'signin' ? 'Signing in...' : 'Creating account...');
+
+      try {
+        if (authModalMode === 'reset') {
+          const { error } = await supabaseClient.auth.resetPasswordForEmail(email, {
+            redirectTo: window.location.origin + window.location.pathname
+          });
+          if (error) throw error;
+          if (okBox) {
+            okBox.textContent = 'Password reset link sent! Check your email inbox (and spam folder) to set a new password.';
+            okBox.classList.remove('hidden');
+          }
+          return;
+        }
+
+        let res;
+        if (authModalMode === 'signin') {
+          res = await supabaseClient.auth.signInWithPassword({ email, password });
+        } else {
+          res = await supabaseClient.auth.signUp({ email, password });
+        }
+
+        if (res.error) throw res.error;
+
+        if (res.data && res.data.user && !res.data.session && authModalMode === 'signup') {
+          errBox.textContent = 'Check your email inbox to confirm your account, or turn off "Confirm email" in Supabase Authentication settings.';
+          errBox.classList.remove('hidden');
+        } else if (res.data && res.data.user) {
+          currentCloudUser = res.data.user;
+          updateAuthModalUI();
+          await pullOrInitializeCloudProgress();
+          closeAuthModal();
+          showToast(`Signed in as ${currentCloudUser.email}`);
+        }
+      } catch (err) {
+        errBox.textContent = err.message || 'Authentication failed. Please check your credentials.';
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        switchAuthMode(authModalMode);
+      }
+    }
+
+    async function handleUpdatePasswordSubmit(e) {
+      e.preventDefault();
+      if (!supabaseClient) return;
+      const newPassword = document.getElementById('newRecoveryPasswordInput').value;
+      const errBox = document.getElementById('recoveryErrorMsg');
+      const btn = document.getElementById('recoverySubmitBtn');
+      errBox.classList.add('hidden');
+      btn.disabled = true;
+      btn.textContent = 'Updating...';
+
+      try {
+        const { data, error } = await supabaseClient.auth.updateUser({ password: newPassword });
+        if (error) throw error;
+        if (data && data.user) currentCloudUser = data.user;
+        updateAuthModalUI();
+        closeAuthModal();
+        showToast('Password updated successfully!');
+      } catch (err) {
+        errBox.textContent = err.message || 'Could not update password.';
+        errBox.classList.remove('hidden');
+      } finally {
+        btn.disabled = false;
+        btn.textContent = 'Update Password & Continue';
+      }
+    }
+
+    function updateAuthModalUI() {
+      const headerLabel = document.getElementById('cloudAuthBtnLabel');
+      const headerDot = document.getElementById('cloudSyncDot');
+      const loggedOutBox = document.getElementById('authLoggedOutBox');
+      const loggedInBox = document.getElementById('authLoggedInBox');
+      const emailDisplay = document.getElementById('authCurrentUserEmail');
+
+      if (currentCloudUser) {
+        if (headerLabel) headerLabel.textContent = currentCloudUser.email.split('@')[0];
+        if (headerDot) headerDot.classList.remove('hidden');
+        if (loggedOutBox) loggedOutBox.classList.add('hidden');
+        if (loggedInBox) loggedInBox.classList.remove('hidden');
+        if (emailDisplay) emailDisplay.textContent = currentCloudUser.email;
+      } else {
+        if (headerLabel) headerLabel.textContent = 'Sign In';
+        if (headerDot) headerDot.classList.add('hidden');
+        if (loggedOutBox) loggedOutBox.classList.remove('hidden');
+        if (loggedInBox) loggedInBox.classList.add('hidden');
+      }
+    }
+
+    async function handleCloudAuthSubmit(e) {
+      e.preventDefault();
+      if (!supabaseClient) {
+        showToast('Cloud library still loading, please retry');
+        return;
+      }
+      const email = document.getElementById('authEmailInput').value.trim();
+      const password = document.getElementById('authPasswordInput').value;
+      const errBox = document.getElementById('authErrorMsg');
+      const submitBtn = document.getElementById('authSubmitBtn');
+
+      errBox.classList.add('hidden');
+      submitBtn.disabled = true;
+      submitBtn.textContent = authModalMode === 'signin' ? 'Signing in...' : 'Creating account...';
+
+      try {
+        let res;
+        if (authModalMode === 'signin') {
+          res = await supabaseClient.auth.signInWithPassword({ email, password });
+        } else {
+          res = await supabaseClient.auth.signUp({ email, password });
+        }
+
+        if (res.error) throw res.error;
+
+        if (res.data && res.data.user && !res.data.session && authModalMode === 'signup') {
+          errBox.textContent = 'Check your email inbox to confirm your account, or turn off "Confirm email" in Supabase Authentication settings.';
+          errBox.classList.remove('hidden');
+        } else if (res.data && res.data.user) {
+          currentCloudUser = res.data.user;
+          updateAuthModalUI();
+          await pullOrInitializeCloudProgress();
+          closeAuthModal();
+          showToast(`Signed in as ${currentCloudUser.email}`);
+        }
+      } catch (err) {
+        errBox.textContent = err.message || 'Authentication failed. Please check your credentials.';
+        errBox.classList.remove('hidden');
+      } finally {
+        submitBtn.disabled = false;
+        switchAuthMode(authModalMode);
+      }
+    }
+
+    async function handleCloudSignOut() {
+      if (!supabaseClient) return;
+      await supabaseClient.auth.signOut();
+      currentCloudUser = null;
+      updateAuthModalUI();
+      closeAuthModal();
+      showToast('Signed out from cloud');
+    }
+
+    function scheduleCloudSync() {
+      if (!supabaseClient || !currentCloudUser) return;
+      clearTimeout(cloudSyncDebounce);
+      cloudSyncDebounce = setTimeout(() => {
+        pushProgressToCloud(false);
+      }, 1200);
+    }
+
+    async function forcePushCloudProgress() {
+      await pushProgressToCloud(true);
+    }
+
+    async function pushProgressToCloud(showFeedback = false) {
+      if (!supabaseClient || !currentCloudUser) return;
+      try {
+        const { error } = await supabaseClient
+          .from('user_progress')
+          .upsert({
+            user_id: currentCloudUser.id,
+            syllabus: appState,
+            focus_sessions: focusSessions,
+            updated_at: new Date().toISOString()
+          }, { onConflict: 'user_id' });
+
+        if (error) throw error;
+        const syncLabel = document.getElementById('authLastSyncLabel');
+        if (syncLabel) syncLabel.textContent = `Last synced at ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        if (showFeedback) showToast('Cloud progress synced');
+      } catch (err) {
+        if (showFeedback) showToast('Sync error: ' + (err.message || 'Check SQL table'));
+      }
+    }
+
+    async function pullOrInitializeCloudProgress() {
+      if (!supabaseClient || !currentCloudUser) return;
+      try {
+        const { data, error } = await supabaseClient
+          .from('user_progress')
+          .select('syllabus, focus_sessions')
+          .eq('user_id', currentCloudUser.id)
+          .maybeSingle();
+
+        if (error) throw error;
+
+        if (data && data.syllabus && data.syllabus.subjects) {
+          appState = data.syllabus;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+
+          if (Array.isArray(data.focus_sessions)) {
+            const merged = new Map();
+            [...focusSessions, ...data.focus_sessions].forEach(s => {
+              if (s && s.id) merged.set(s.id, s);
+            });
+            focusSessions = Array.from(merged.values()).sort((a, b) => (b.startTimestamp || 0) - (a.startTimestamp || 0));
+            localStorage.setItem(FOCUS_SESSIONS_LS_KEY, JSON.stringify(focusSessions));
+            const db = await openFocusDB();
+            const tx = db.transaction(IDB_STORE, 'readwrite');
+            const store = tx.objectStore(IDB_STORE);
+            store.clear();
+            focusSessions.forEach(s => store.put(s));
+          }
+
+          updateGlobalBadges();
+          if (currentView === 'dashboard') renderDashboard();
+          else if (currentView === 'focus') renderFocusStudio();
+          else if (currentView === 'settings') renderSettingsView();
+          else if (SUBJECT_META[currentView]) renderSubjectView(currentView);
+        } else {
+          await pushProgressToCloud(false);
+        }
+      } catch (err) {
+        console.warn('Cloud pull notice:', err.message);
+      }
+    }
+
+    async function initSupabaseCloudSession() {
+      if (!supabaseClient) return;
+      try {
+        supabaseClient.auth.onAuthStateChange((event, session) => {
+          if (event === 'PASSWORD_RECOVERY') {
+            const modal = document.getElementById('authModal');
+            const loggedOutBox = document.getElementById('authLoggedOutBox');
+            const loggedInBox = document.getElementById('authLoggedInBox');
+            const updatePassBox = document.getElementById('authUpdatePasswordBox');
+            if (loggedOutBox) loggedOutBox.classList.add('hidden');
+            if (loggedInBox) loggedInBox.classList.add('hidden');
+            if (updatePassBox) updatePassBox.classList.remove('hidden');
+            if (modal) {
+              modal.classList.remove('hidden');
+              modal.classList.add('flex');
+            }
+          } else if (session && session.user) {
+            currentCloudUser = session.user;
+            updateAuthModalUI();
+          }
+        });
+
+        const { data } = await supabaseClient.auth.getSession();
+        if (data && data.session && data.session.user) {
+          currentCloudUser = data.session.user;
+          updateAuthModalUI();
+          await pullOrInitializeCloudProgress();
+        }
+      } catch (e) {}
+    }
+
+    // =========================================================
+    // REAL-TIME PROGRESS & ANALYTICS CALCULATIONS
+    // =========================================================
+    function computeTopicProgress(topic, subjId) {
+      const cols = getSubjectColumns(subjId);
+      const total = cols.length;
+      if (total === 0) return { checked: 0, total: 0, pct: 0 };
+      let checked = 0;
+      cols.forEach(c => {
+        if (topic.checks && topic.checks[c.key]) checked++;
+      });
+      return {
+        checked,
+        total,
+        pct: Math.round((checked / total) * 100)
+      };
+    }
+
+    function computeSubjectStats(subjId) {
+      const cols = getSubjectColumns(subjId);
+      const topics = appState.subjects[subjId].topics || [];
+      let totalBoxes = topics.length * cols.length;
+      let checkedBoxes = 0;
+      let masteredTopics = 0;
+      let confidenceSum = 0;
+
+      topics.forEach(t => {
+        const prog = computeTopicProgress(t, subjId);
+        checkedBoxes += prog.checked;
+        if (prog.pct === 100 && prog.total > 0) masteredTopics++;
+        confidenceSum += (t.confidence || 5);
+      });
+
+      const pct = totalBoxes > 0 ? Math.round((checkedBoxes / totalBoxes) * 100) : 0;
+      const avgConf = topics.length > 0 ? (confidenceSum / topics.length) : 0;
+
+      return {
+        subjId,
+        topicCount: topics.length,
+        totalBoxes,
+        checkedBoxes,
+        masteredTopics,
+        pct,
+        avgConf: Number(avgConf.toFixed(1))
+      };
+    }
+
+    function computeGlobalStats() {
+      let totalBoxes = 0;
+      let checkedBoxes = 0;
+      let totalTopics = 0;
+      let masteredTopics = 0;
+      let confSum = 0;
+
+      let p1Boxes = 0, p1Checked = 0;
+      let p2Boxes = 0, p2Checked = 0;
+
+      const bySubject = {};
+
+      SUBJECT_ORDER.forEach(subjId => {
+        const s = computeSubjectStats(subjId);
+        bySubject[subjId] = s;
+
+        totalBoxes += s.totalBoxes;
+        checkedBoxes += s.checkedBoxes;
+        totalTopics += s.topicCount;
+        masteredTopics += s.masteredTopics;
+        confSum += s.avgConf * s.topicCount;
+
+        if (SUBJECT_META[subjId].phase === 1) {
+          p1Boxes += s.totalBoxes;
+          p1Checked += s.checkedBoxes;
+        } else {
+          p2Boxes += s.totalBoxes;
+          p2Checked += s.checkedBoxes;
+        }
+      });
+
+      const overallPct = totalBoxes > 0 ? Math.round((checkedBoxes / totalBoxes) * 100) : 0;
+      const phase1Pct = p1Boxes > 0 ? Math.round((p1Checked / p1Boxes) * 100) : 0;
+      const phase2Pct = p2Boxes > 0 ? Math.round((p2Checked / p2Boxes) * 100) : 0;
+      const avgConfidence = totalTopics > 0 ? (confSum / totalTopics).toFixed(1) : '0.0';
+
+      return {
+        overallPct,
+        totalBoxes,
+        checkedBoxes,
+        totalTopics,
+        masteredTopics,
+        avgConfidence,
+        phase1Pct,
+        phase2Pct,
+        bySubject
+      };
+    }
+
+    // =========================================================
+    // VIEW NAVIGATION & HEADER/SIDEBAR SYNC
+    // =========================================================
+    function switchView(viewId) {
+      currentView = viewId;
+
+      if (window.innerWidth < 1024 && !isSidebarCollapsed) {
+        toggleSidebar(false);
+      }
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.remove('bg-plum-600', 'text-white', 'shadow-xs', 'ring-2', 'ring-plum-500/30');
+        btn.classList.add('text-zinc-700', 'hover:bg-alabaster-100');
+        if (btn.id === 'nav-settings') {
+          btn.classList.add('bg-white');
+        }
+      });
+
+      const activeNav = document.getElementById(`nav-${viewId}`);
+      if (activeNav) {
+        activeNav.classList.remove('text-zinc-700', 'hover:bg-alabaster-100', 'bg-white');
+        activeNav.classList.add('bg-plum-600', 'text-white', 'shadow-xs');
+        if (viewId === 'settings') {
+          activeNav.classList.add('ring-2', 'ring-plum-500/30');
+        }
+      }
+
+      const viewAbout = document.getElementById('view-about');
+      const viewDash = document.getElementById('view-dashboard');
+      const viewFocus = document.getElementById('view-focus');
+      const viewSubj = document.getElementById('view-subject');
+      const viewSett = document.getElementById('view-settings');
+
+      viewAbout.classList.add('hidden');
+      viewDash.classList.add('hidden');
+      viewFocus.classList.add('hidden');
+      viewSubj.classList.add('hidden');
+      viewSett.classList.add('hidden');
+
+      updateGlobalBadges();
+
+      if (viewId === 'about') {
+        viewAbout.classList.remove('hidden');
+      } else if (viewId === 'dashboard') {
+        viewDash.classList.remove('hidden');
+        renderDashboard();
+      } else if (viewId === 'focus') {
+        viewFocus.classList.remove('hidden');
+        renderFocusStudio();
+      } else if (viewId === 'settings') {
+        viewSett.classList.remove('hidden');
+        renderSettingsView();
+      } else if (SUBJECT_META[viewId]) {
+        viewSubj.classList.remove('hidden');
+        renderSubjectView(viewId);
+      }
+    }
+
+    function updateGlobalBadges() {
+      const stats = computeGlobalStats();
+
+      document.getElementById('headerOverallPct').textContent = `${stats.overallPct}%`;
+      document.getElementById('headerOverallBar').style.width = `${stats.overallPct}%`;
+
+      document.getElementById('phase1Badge').textContent = `${stats.phase1Pct}%`;
+      document.getElementById('phase2Badge').textContent = `${stats.phase2Pct}%`;
+
+      SUBJECT_ORDER.forEach(subjId => {
+        const badge = document.getElementById(`badge-${subjId}`);
+        if (badge) {
+          badge.textContent = `${stats.bySubject[subjId].pct}%`;
+        }
+      });
+    }
+
+    // =========================================================
+    // RENDER DASHBOARD & CHARTS
+    // =========================================================
+    function renderDashboard() {
+      const stats = computeGlobalStats();
+
+      document.getElementById('kpiOverallPct').textContent = `${stats.overallPct}%`;
+      document.getElementById('kpiOverallSub').textContent = `${stats.checkedBoxes} of ${stats.totalBoxes} milestones completed`;
+      document.getElementById('kpiPhase1Pct').textContent = `${stats.phase1Pct}%`;
+      document.getElementById('kpiPhase2Pct').textContent = `${stats.phase2Pct}%`;
+      document.getElementById('kpiAvgConfidence').textContent = stats.avgConfidence;
+      document.getElementById('kpiMasteredTopics').textContent = `${stats.masteredTopics} of ${stats.totalTopics} topics at 100%`;
+
+      document.getElementById('donutCenterPct').textContent = `${stats.overallPct}%`;
+      document.getElementById('donutTotalTopics').textContent = stats.totalTopics;
+      document.getElementById('donutDoneTopics').textContent = stats.masteredTopics;
+
+      const cardsContainer = document.getElementById('dashboardSubjectCards');
+      cardsContainer.innerHTML = SUBJECT_ORDER.map(subjId => {
+        const meta = SUBJECT_META[subjId];
+        const s = stats.bySubject[subjId];
+        const barColor = meta.phase === 1 ? 'bg-plum-600' : 'bg-coral-500';
+        const pillBg = meta.phase === 1 ? 'bg-plum-50 text-plum-700' : 'bg-coral-50 text-coral-700';
+
+        return `
+          <div onclick="switchView('${subjId}')" class="group rounded-2xl border border-alabaster-200 hover:border-plum-500/40 bg-alabaster-50/60 hover:bg-white p-4 transition-all cursor-pointer shadow-2xs hover:shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full ${pillBg}">${meta.code}</span>
+              <span class="text-sm font-extrabold font-mono text-zinc-900">${s.pct}%</span>
+            </div>
+            <div class="font-bold text-sm text-zinc-900 group-hover:text-plum-600 transition-colors">${meta.shortName}</div>
+            <div class="text-[11px] text-zinc-500 mt-0.5">${s.masteredTopics}/${s.topicCount} topics done · Conf ${s.avgConf}/10</div>
+            <div class="w-full h-1.5 bg-alabaster-200 rounded-full overflow-hidden mt-3">
+              <div class="h-full ${barColor} rounded-full transition-all duration-300" style="width: ${s.pct}%"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      renderCharts(stats);
+    }
+
+    function renderCharts(stats) {
+      if (typeof Chart === 'undefined') return;
+
+      const remainingBoxes = Math.max(0, stats.totalBoxes - stats.checkedBoxes);
+      const donutCtx = document.getElementById('overallDonutChart').getContext('2d');
+      if (donutChartInstance) donutChartInstance.destroy();
+      donutChartInstance = new Chart(donutCtx, {
+        type: 'doughnut',
+        data: {
+          labels: ['Completed Milestones', 'Remaining Milestones'],
+          datasets: [{
+            data: [stats.checkedBoxes, remainingBoxes === 0 && stats.checkedBoxes === 0 ? 1 : remainingBoxes],
+            backgroundColor: ['#4338CA', '#E8E4DA'],
+            borderWidth: 0,
+            hoverOffset: 4
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: true,
+          cutout: '76%',
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => stats.totalBoxes === 0 ? ' 0 milestones' : ` ${ctx.label}: ${ctx.raw}`
+              }
+            }
+          }
+        }
+      });
+
+      const barCtx = document.getElementById('subjectBarChart').getContext('2d');
+      const labels = SUBJECT_ORDER.map(id => SUBJECT_META[id].shortName);
+      const pctData = SUBJECT_ORDER.map(id => stats.bySubject[id].pct);
+      const barColors = SUBJECT_ORDER.map(id => SUBJECT_META[id].phase === 1 ? '#4338CA' : '#F97316');
+
+      if (barChartInstance) barChartInstance.destroy();
+      barChartInstance = new Chart(barCtx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Completion %',
+            data: pctData,
+            backgroundColor: barColors,
+            borderRadius: 8,
+            maxBarThickness: 42
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              max: 100,
+              grid: { color: '#F4F2EC' },
+              ticks: { callback: (v) => v + '%', font: { family: 'JetBrains Mono', size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', weight: '600', size: 11 } }
+            }
+          },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => ` ${ctx.raw}% Completed`
+              }
+            }
+          }
+        }
+      });
+
+      const radarCtx = document.getElementById('confidenceRadarChart').getContext('2d');
+      const confData = SUBJECT_ORDER.map(id => stats.bySubject[id].avgConf);
+      if (radarChartInstance) radarChartInstance.destroy();
+      radarChartInstance = new Chart(radarCtx, {
+        type: 'radar',
+        data: {
+          labels,
+          datasets: [{
+            label: 'Avg Confidence (1–10)',
+            data: confData,
+            backgroundColor: 'rgba(67, 56, 202, 0.16)',
+            borderColor: '#4338CA',
+            pointBackgroundColor: '#F97316',
+            pointBorderColor: '#FFFFFF',
+            pointRadius: 4,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            r: {
+              min: 0,
+              max: 10,
+              ticks: { stepSize: 2, backdropColor: 'transparent', font: { size: 10 } },
+              grid: { color: '#E8E4DA' },
+              angleLines: { color: '#E8E4DA' },
+              pointLabels: { font: { size: 11, weight: '600' } }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+
+      const pipeCtx = document.getElementById('revisionPipelineChart').getContext('2d');
+      const p2Subjects = ['finance', 'management', 'economics', 'social'];
+      const p2ColCounts = PHASE_2_COLUMNS.map(col => {
+        let count = 0;
+        p2Subjects.forEach(sId => {
+          (appState.subjects[sId].topics || []).forEach(t => {
+            if (t.checks && t.checks[col.key]) count++;
+          });
+        });
+        return count;
+      });
+
+      if (pipelineChartInstance) pipelineChartInstance.destroy();
+      pipelineChartInstance = new Chart(pipeCtx, {
+        type: 'bar',
+        data: {
+          labels: PHASE_2_COLUMNS.map(c => c.label.replace('Revision ', 'Rev ')),
+          datasets: [{
+            label: 'Topics Completed',
+            data: p2ColCounts,
+            backgroundColor: PHASE_2_COLUMNS.map(c => c.isRevision ? '#F97316' : '#059669'),
+            borderRadius: 6,
+            maxBarThickness: 32
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: { color: '#F4F2EC' },
+              ticks: { precision: 0, font: { family: 'JetBrains Mono', size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { size: 10, weight: '600' } }
+            }
+          },
+          plugins: {
+            legend: { display: false }
+          }
+        }
+      });
+    }
+
+    // =========================================================
+    // FOCUS STUDIO: REAL-TIME CLOCK, STOPWATCH & POMODORO ENGINE
+    // =========================================================
+    function initFocusStudio() {
+      try {
+        clockUse24H = localStorage.getItem(CLOCK_24H_KEY) === 'true';
+      } catch (e) {}
+
+      loadActiveTimerSnapshot();
+      populateFocusTopicSuggestions();
+
+      const subjSelect = document.getElementById('focusSubjectSelect');
+      const topicInput = document.getElementById('focusTopicInput');
+      const labelInput = document.getElementById('focusLabelInput');
+      if (subjSelect && activeTimer.subject) subjSelect.value = activeTimer.subject;
+      if (topicInput && activeTimer.topic) topicInput.value = activeTimer.topic;
+      if (labelInput && activeTimer.label) labelInput.value = activeTimer.label;
+
+      const histDateInput = document.getElementById('historyReferenceDate');
+      if (histDateInput && !histDateInput.value) {
+        histDateInput.value = getLocalDateKey(new Date());
+      }
+
+      startSystemClock();
+      updateTimerModeButtonsUI();
+      updateTimerControlButtonsUI();
+      renderTimerDisplayFrame();
+
+      if (activeTimer.status === 'running') {
+        startTimerTicker();
+      }
+    }
+
+    function startSystemClock() {
+      updateSystemClockDOM();
+      if (clockIntervalId) clearInterval(clockIntervalId);
+      clockIntervalId = setInterval(updateSystemClockDOM, 1000);
+    }
+
+    function toggleClockFormat() {
+      clockUse24H = !clockUse24H;
+      try {
+        localStorage.setItem(CLOCK_24H_KEY, String(clockUse24H));
+      } catch (e) {}
+      updateSystemClockDOM();
+    }
+
+    function updateSystemClockDOM() {
+      const now = new Date();
+      const hmEl = document.getElementById('liveClockHM');
+      const secEl = document.getElementById('liveClockSec');
+      const ampmEl = document.getElementById('liveClockAmPm');
+      const dateEl = document.getElementById('liveDateDisplay');
+      const tzEl = document.getElementById('liveTimezoneBadge');
+      const fmtBtn = document.getElementById('clockFormatToggleBtn');
+
+      if (!hmEl) return;
+
+      let hours = now.getHours();
+      const mins = String(now.getMinutes()).padStart(2, '0');
+      const secs = String(now.getSeconds()).padStart(2, '0');
+
+      if (clockUse24H) {
+        hmEl.textContent = `${String(hours).padStart(2, '0')}:${mins}`;
+        if (ampmEl) ampmEl.textContent = '24H';
+        if (fmtBtn) fmtBtn.textContent = '24H';
+      } else {
+        const period = hours >= 12 ? 'PM' : 'AM';
+        hours = hours % 12 || 12;
+        hmEl.textContent = `${String(hours).padStart(2, '0')}:${mins}`;
+        if (ampmEl) ampmEl.textContent = period;
+        if (fmtBtn) fmtBtn.textContent = '12H';
+      }
+      if (secEl) secEl.textContent = secs;
+
+      if (dateEl) {
+        dateEl.textContent = now.toLocaleDateString(undefined, {
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        });
+      }
+      if (tzEl) {
+        const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || 'LOCAL';
+        tzEl.textContent = tz;
+      }
+    }
+
+    function handleFocusSubjectChange() {
+      populateFocusTopicSuggestions();
+      syncActiveSessionMetadata();
+    }
+
+    function populateFocusTopicSuggestions() {
+      const subjVal = document.getElementById('focusSubjectSelect')?.value || 'General Finance';
+      const datalist = document.getElementById('focusTopicSuggestions');
+      if (!datalist || !appState) return;
+
+      const mapToKey = {
+        'General Finance': 'finance',
+        'Management': 'management',
+        'Economics': 'economics',
+        'Social Issues': 'social',
+        'Quantitative Aptitude': 'quants',
+        'Reasoning': 'reasoning',
+        'English': 'english'
+      };
+      const key = mapToKey[subjVal];
+      const topics = (key && appState.subjects[key]) ? appState.subjects[key].topics : [];
+      datalist.innerHTML = topics.map(t => `<option value="${escapeAttr(t.title)}"></option>`).join('');
+    }
+
+    function syncActiveSessionMetadata() {
+      const subjEl = document.getElementById('focusSubjectSelect');
+      const topicEl = document.getElementById('focusTopicInput');
+      const labelEl = document.getElementById('focusLabelInput');
+      if (subjEl) activeTimer.subject = subjEl.value;
+      if (topicEl) activeTimer.topic = topicEl.value.trim();
+      if (labelEl) activeTimer.label = labelEl.value.trim();
+      saveActiveTimerSnapshot();
+      renderTimerDisplayFrame();
+    }
+
+    function getCurrentElapsedMs() {
+      if (activeTimer.status === 'running' && activeTimer.lastResumeTimestamp) {
+        return activeTimer.accumulatedMs + (Date.now() - activeTimer.lastResumeTimestamp);
+      }
+      return activeTimer.accumulatedMs;
+    }
+
+    function setTimerMode(mode) {
+      if (activeTimer.status === 'running' || activeTimer.status === 'paused') {
+        showToast('Stop or reset current timer before switching mode');
+        return;
+      }
+      activeTimer.mode = mode;
+      activeTimer.accumulatedMs = 0;
+      activeTimer.pomodoroPhase = 'work';
+      if (mode === 'pomodoro') {
+        activeTimer.targetDurationMs = (activeTimer.pomodoroWorkMins || 25) * 60 * 1000;
+      } else if (mode === 'focus') {
+        activeTimer.targetDurationMs = 60 * 60 * 1000;
+      }
+      saveActiveTimerSnapshot();
+      updateTimerModeButtonsUI();
+      renderTimerDisplayFrame();
+    }
+
+    function applyPomodoroPreset(workMins, breakMins) {
+      if (activeTimer.status === 'running' || activeTimer.status === 'paused') {
+        showToast('Reset timer before changing duration');
+        return;
+      }
+      activeTimer.pomodoroWorkMins = workMins;
+      activeTimer.pomodoroBreakMins = breakMins;
+      activeTimer.pomodoroPhase = 'work';
+      activeTimer.targetDurationMs = workMins * 60 * 1000;
+      const wInp = document.getElementById('customWorkMinutes');
+      const bInp = document.getElementById('customBreakMinutes');
+      if (wInp) wInp.value = workMins;
+      if (bInp) bInp.value = breakMins;
+      saveActiveTimerSnapshot();
+      renderTimerDisplayFrame();
+    }
+
+    function handleCustomPomodoroInput() {
+      const w = Math.max(1, Math.min(240, parseInt(document.getElementById('customWorkMinutes').value, 10) || 25));
+      const b = Math.max(1, Math.min(60, parseInt(document.getElementById('customBreakMinutes').value, 10) || 5));
+      applyPomodoroPreset(w, b);
+    }
+
+    function togglePomodoroPhase() {
+      if (activeTimer.status === 'running' || activeTimer.status === 'paused') {
+        showToast('Reset timer before switching Work/Break phase');
+        return;
+      }
+      activeTimer.pomodoroPhase = activeTimer.pomodoroPhase === 'work' ? 'break' : 'work';
+      const mins = activeTimer.pomodoroPhase === 'work' ? activeTimer.pomodoroWorkMins : activeTimer.pomodoroBreakMins;
+      activeTimer.targetDurationMs = mins * 60 * 1000;
+      saveActiveTimerSnapshot();
+      renderTimerDisplayFrame();
+    }
+
+    function updateTimerModeButtonsUI() {
+      ['stopwatch', 'pomodoro', 'focus'].forEach(m => {
+        const btn = document.getElementById(`modeBtn-${m}`);
+        if (!btn) return;
+        if (activeTimer.mode === m) {
+          btn.className = 'timer-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-focus-violet text-white shadow-sm cursor-pointer transition-all';
+        } else {
+          btn.className = 'timer-mode-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-indigo-200/80 hover:text-white cursor-pointer transition-all';
+        }
+      });
+
+      const pomoBar = document.getElementById('pomodoroConfigBar');
+      if (pomoBar) {
+        if (activeTimer.mode === 'pomodoro') {
+          pomoBar.classList.remove('hidden');
+          pomoBar.classList.add('flex');
+        } else {
+          pomoBar.classList.add('hidden');
+          pomoBar.classList.remove('flex');
+        }
+      }
+    }
+
+    function startStudyTimer() {
+      syncActiveSessionMetadata();
+      if (activeTimer.status === 'idle') {
+        activeTimer.accumulatedMs = 0;
+        activeTimer.sessionStartTimestamp = Date.now();
+      }
+      activeTimer.status = 'running';
+      activeTimer.lastResumeTimestamp = Date.now();
+      saveActiveTimerSnapshot();
+      updateTimerControlButtonsUI();
+      startTimerTicker();
+      showToast('Study session started');
+    }
+
+    function pauseStudyTimer() {
+      if (activeTimer.status !== 'running') return;
+      activeTimer.accumulatedMs = getCurrentElapsedMs();
+      activeTimer.lastResumeTimestamp = null;
+      activeTimer.status = 'paused';
+      stopTimerTicker();
+      saveActiveTimerSnapshot();
+      updateTimerControlButtonsUI();
+      renderTimerDisplayFrame();
+      showToast('Timer paused');
+    }
+
+    function resumeStudyTimer() {
+      if (activeTimer.status !== 'paused') return;
+      activeTimer.status = 'running';
+      activeTimer.lastResumeTimestamp = Date.now();
+      saveActiveTimerSnapshot();
+      updateTimerControlButtonsUI();
+      startTimerTicker();
+      showToast('Timer resumed');
+    }
+
+    async function stopAndSaveSession() {
+      const elapsedMs = getCurrentElapsedMs();
+      stopTimerTicker();
+
+      const durationSeconds = Math.floor(elapsedMs / 1000);
+      const endTs = Date.now();
+      const startTs = activeTimer.sessionStartTimestamp || (endTs - elapsedMs);
+
+      if (durationSeconds >= 5) {
+        const startDateObj = new Date(startTs);
+        const sessionRecord = {
+          id: `sess_${startTs}_${Math.random().toString(36).slice(2, 7)}`,
+          dateKey: getLocalDateKey(startDateObj),
+          subject: activeTimer.subject || 'General Finance',
+          topic: activeTimer.topic || 'General Study',
+          label: activeTimer.label || '',
+          mode: activeTimer.mode === 'pomodoro'
+            ? `Pomodoro (${activeTimer.pomodoroPhase === 'break' ? 'Break' : 'Work'})`
+            : (activeTimer.mode === 'focus' ? 'Focus Session' : 'Stopwatch'),
+          startTimestamp: startTs,
+          endTimestamp: endTs,
+          durationSeconds
+        };
+
+        await persistSingleSession(sessionRecord);
+        showToast(`Saved ${formatDurationHM(durationSeconds)} (${formatDurationHMS(elapsedMs)})`);
+      } else {
+        showToast('Session under 5 seconds discarded');
+      }
+
+      activeTimer.status = 'idle';
+      activeTimer.accumulatedMs = 0;
+      activeTimer.lastResumeTimestamp = null;
+      activeTimer.sessionStartTimestamp = null;
+      saveActiveTimerSnapshot();
+
+      updateTimerControlButtonsUI();
+      renderTimerDisplayFrame();
+      if (currentView === 'focus') {
+        renderFocusStudio();
+      }
+    }
+
+    function resetStudyTimer() {
+      stopTimerTicker();
+      activeTimer.status = 'idle';
+      activeTimer.accumulatedMs = 0;
+      activeTimer.lastResumeTimestamp = null;
+      activeTimer.sessionStartTimestamp = null;
+      saveActiveTimerSnapshot();
+      updateTimerControlButtonsUI();
+      renderTimerDisplayFrame();
+      showToast('Timer reset');
+    }
+
+    function startTimerTicker() {
+      if (timerTickIntervalId) clearInterval(timerTickIntervalId);
+      renderTimerDisplayFrame();
+      timerTickIntervalId = setInterval(() => {
+        renderTimerDisplayFrame();
+
+        if (activeTimer.mode === 'pomodoro') {
+          const elapsed = getCurrentElapsedMs();
+          if (elapsed >= activeTimer.targetDurationMs) {
+            playSoftChime();
+            stopAndSaveSession();
+          }
+        }
+      }, 250);
+    }
+
+    function stopTimerTicker() {
+      if (timerTickIntervalId) {
+        clearInterval(timerTickIntervalId);
+        timerTickIntervalId = null;
+      }
+    }
+
+    function playSoftChime() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(587.33, ctx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.35);
+        gain.gain.setValueAtTime(0.18, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.8);
+      } catch (e) {}
+    }
+
+    function updateTimerControlButtonsUI() {
+      const btnStart = document.getElementById('btnTimerStart');
+      const btnPause = document.getElementById('btnTimerPause');
+      const btnResume = document.getElementById('btnTimerResume');
+      const btnStop = document.getElementById('btnTimerStopSave');
+      const statusDot = document.getElementById('focusStatusDot');
+      const navBadge = document.getElementById('navFocusTimerBadge');
+
+      if (!btnStart) return;
+
+      btnStart.classList.add('hidden');
+      btnPause.classList.add('hidden');
+      btnResume.classList.add('hidden');
+      btnStop.classList.add('hidden');
+
+      if (activeTimer.status === 'idle') {
+        btnStart.classList.remove('hidden');
+        if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500';
+        if (navBadge) navBadge.classList.add('hidden');
+      } else if (activeTimer.status === 'running') {
+        btnPause.classList.remove('hidden');
+        btnStop.classList.remove('hidden');
+        if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-ping';
+        if (navBadge) navBadge.classList.remove('hidden');
+      } else if (activeTimer.status === 'paused') {
+        btnResume.classList.remove('hidden');
+        btnStop.classList.remove('hidden');
+        if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+        if (navBadge) navBadge.classList.remove('hidden');
+      }
+    }
+
+    function renderTimerDisplayFrame() {
+      const mainDisplay = document.getElementById('mainTimerDisplay');
+      const captionEl = document.getElementById('timerModeCaption');
+      const subEl = document.getElementById('timerSubCaption');
+      const ringEl = document.getElementById('timerProgressRing');
+      const phaseBtn = document.getElementById('pomoPhaseSwitchBtn');
+      const navBadge = document.getElementById('navFocusTimerBadge');
+
+      if (!mainDisplay) return;
+
+      const elapsedMs = getCurrentElapsedMs();
+      const circumference = 716.28;
+
+      if (phaseBtn) {
+        phaseBtn.textContent = activeTimer.pomodoroPhase === 'break' ? 'Break Phase' : 'Work Phase';
+      }
+
+      if (activeTimer.mode === 'pomodoro') {
+        const remainingMs = Math.max(0, activeTimer.targetDurationMs - elapsedMs);
+        mainDisplay.textContent = formatDurationHMS(remainingMs);
+        if (captionEl) {
+          captionEl.textContent = activeTimer.pomodoroPhase === 'break' ? 'Pomodoro · Rest Cycle' : 'Pomodoro · Deep Focus';
+        }
+        const ratio = activeTimer.targetDurationMs > 0 ? Math.min(1, elapsedMs / activeTimer.targetDurationMs) : 0;
+        if (ringEl) {
+          ringEl.style.strokeDashoffset = (circumference * ratio).toFixed(2);
+          ringEl.style.stroke = activeTimer.pomodoroPhase === 'break' ? '#BDEFD9' : '#A99AFF';
+        }
+      } else {
+        mainDisplay.textContent = formatDurationHMS(elapsedMs);
+        if (captionEl) {
+          captionEl.textContent = activeTimer.mode === 'focus' ? 'Deep Focus Session' : 'Precision Stopwatch';
+        }
+        const hourProgress = ((elapsedMs / 1000) % 3600) / 3600;
+        if (ringEl) {
+          ringEl.style.strokeDashoffset = (circumference * (1 - hourProgress)).toFixed(2);
+          ringEl.style.stroke = activeTimer.status === 'paused' ? '#F59E0B' : '#A99AFF';
+        }
+      }
+
+      if (navBadge && activeTimer.status !== 'idle') {
+        navBadge.textContent = formatDurationHMS(elapsedMs);
+      }
+
+      if (subEl) {
+        if (activeTimer.status === 'paused') {
+          subEl.textContent = 'Paused — Click Resume or Stop & Save';
+          subEl.classList.remove('hidden');
+        } else {
+          subEl.classList.add('hidden');
+        }
+      }
+    }
+
+    // =========================================================
+    // FOCUS STUDIO ANALYTICS: WEEKLY, HISTORICAL, HEATMAP & LOG
+    // =========================================================
+    function renderFocusStudio() {
+      updateFocusHeaderBadges();
+      renderWeeklyStudyAnalytics();
+      renderHistoricalAnalytics();
+      populateHeatmapYearSelector();
+      renderCalendarHeatmap();
+      renderSessionHistory();
+    }
+
+    function updateFocusHeaderBadges() {
+      const todayKey = getLocalDateKey(new Date());
+      let todaySecs = 0;
+      let allTimeSecs = 0;
+      focusSessions.forEach(s => {
+        const d = s.durationSeconds || 0;
+        allTimeSecs += d;
+        if (s.dateKey === todayKey) todaySecs += d;
+      });
+      const todayEl = document.getElementById('focusTodayTotalBadge');
+      const allEl = document.getElementById('focusAllTimeBadge');
+      if (todayEl) todayEl.textContent = formatDurationHM(todaySecs);
+      if (allEl) allEl.textContent = formatDurationHM(allTimeSecs);
+    }
+
+    function getMondayOfWeek(offsetWeeks = 0) {
+      const now = new Date();
+      const day = now.getDay();
+      const diffToMonday = day === 0 ? -6 : 1 - day;
+      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday + (offsetWeeks * 7));
+      monday.setHours(0, 0, 0, 0);
+      return monday;
+    }
+
+    function shiftFocusWeek(delta) {
+      focusWeekOffset += delta;
+      renderWeeklyStudyAnalytics();
+    }
+
+    function renderWeeklyStudyAnalytics() {
+      const monday = getMondayOfWeek(focusWeekOffset);
+      const sunday = new Date(monday);
+      sunday.setDate(monday.getDate() + 6);
+
+      const rangeEl = document.getElementById('weeklyRangeLabel');
+      if (rangeEl) {
+        if (focusWeekOffset === 0) {
+          rangeEl.textContent = 'This Week';
+        } else {
+          const fmt = { month: 'short', day: 'numeric' };
+          rangeEl.textContent = `${monday.toLocaleDateString(undefined, fmt)} – ${sunday.toLocaleDateString(undefined, fmt)}`;
+        }
+      }
+
+      const dayNames = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+      const shortDayLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+      const daySeconds = [0, 0, 0, 0, 0, 0, 0];
+      const dayKeys = [];
+
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(monday);
+        d.setDate(monday.getDate() + i);
+        dayKeys.push(getLocalDateKey(d));
+      }
+
+      const prevMonday = getMondayOfWeek(focusWeekOffset - 1);
+      const prevDayKeys = new Set();
+      for (let i = 0; i < 7; i++) {
+        const d = new Date(prevMonday);
+        d.setDate(prevMonday.getDate() + i);
+        prevDayKeys.add(getLocalDateKey(d));
+      }
+
+      let prevWeekSecs = 0;
+      focusSessions.forEach(s => {
+        const idx = dayKeys.indexOf(s.dateKey);
+        if (idx !== -1) {
+          daySeconds[idx] += (s.durationSeconds || 0);
+        }
+        if (prevDayKeys.has(s.dateKey)) {
+          prevWeekSecs += (s.durationSeconds || 0);
+        }
+      });
+
+      const totalWeekSecs = daySeconds.reduce((a, b) => a + b, 0);
+      const avgSecs = Math.round(totalWeekSecs / 7);
+
+      let maxIdx = 0;
+      for (let i = 1; i < 7; i++) {
+        if (daySeconds[i] > daySeconds[maxIdx]) maxIdx = i;
+      }
+
+      document.getElementById('weeklyTotalHours').textContent = formatDurationHM(totalWeekSecs);
+      document.getElementById('weeklyDailyAvg').textContent = formatDurationHM(avgSecs);
+
+      if (daySeconds[maxIdx] > 0) {
+        document.getElementById('weeklyBestDay').textContent = dayNames[maxIdx];
+        document.getElementById('weeklyBestDayHours').textContent = `${formatDurationHM(daySeconds[maxIdx])} logged`;
+      } else {
+        document.getElementById('weeklyBestDay').textContent = '—';
+        document.getElementById('weeklyBestDayHours').textContent = '0h 0m logged';
+      }
+
+      const compEl = document.getElementById('weeklyComparisonBadge');
+      if (compEl) {
+        if (prevWeekSecs === 0 && totalWeekSecs === 0) {
+          compEl.textContent = 'No prior week data';
+          compEl.className = 'text-xs font-semibold text-zinc-500 mt-1';
+        } else if (prevWeekSecs === 0) {
+          compEl.textContent = `+${formatDurationHM(totalWeekSecs)} vs last week`;
+          compEl.className = 'text-xs font-semibold text-emerald-700 mt-1';
+        } else {
+          const diffPct = Math.round(((totalWeekSecs - prevWeekSecs) / prevWeekSecs) * 100);
+          const sign = diffPct >= 0 ? '+' : '';
+          compEl.textContent = `${sign}${diffPct}% vs previous week`;
+          compEl.className = diffPct >= 0 ? 'text-xs font-semibold text-emerald-700 mt-1' : 'text-xs font-semibold text-rose-600 mt-1';
+        }
+      }
+
+      const emptyHint = document.getElementById('weeklyEmptyHint');
+      if (emptyHint) {
+        emptyHint.classList.toggle('hidden', totalWeekSecs > 0);
+      }
+
+      const hoursData = daySeconds.map(sec => Number((sec / 3600).toFixed(2)));
+      const todayKey = getLocalDateKey(new Date());
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('focusWeeklyBarChart').getContext('2d');
+        if (focusWeeklyChartInstance) focusWeeklyChartInstance.destroy();
+        focusWeeklyChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: shortDayLabels.map((lbl, i) => `${lbl} (${dayKeys[i].slice(5)})`),
+            datasets: [{
+              label: 'Study Hours',
+              data: hoursData,
+              backgroundColor: dayKeys.map((dk, i) => {
+                if (dk === todayKey) return '#7865E8';
+                if (i === maxIdx && daySeconds[i] > 0) return '#059669';
+                return '#A99AFF';
+              }),
+              borderRadius: 10,
+              maxBarThickness: 44
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                suggestedMax: 4,
+                grid: { color: '#F4F2EC' },
+                ticks: {
+                  callback: (val) => `${val}h`,
+                  font: { family: 'JetBrains Mono', size: 11 }
+                }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { family: 'Inter', weight: '600', size: 11 } }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => {
+                    const secs = daySeconds[ctx.dataIndex];
+                    return ` Logged: ${formatDurationHM(secs)} (${ctx.raw} hrs)`;
+                  }
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function setHistoryGranularity(gran) {
+      historyGranularity = gran;
+      renderHistoricalAnalytics();
+    }
+
+    function renderHistoricalAnalytics() {
+      ['daily', 'weekly', 'monthly', 'yearly'].forEach(g => {
+        const btn = document.getElementById(`histTab-${g}`);
+        if (!btn) return;
+        if (historyGranularity === g) {
+          btn.className = 'hist-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold bg-white text-zinc-900 shadow-2xs cursor-pointer transition-all';
+        } else {
+          btn.className = 'hist-tab-btn px-3 py-1.5 rounded-lg text-xs font-bold text-zinc-500 hover:text-zinc-900 cursor-pointer transition-all';
+        }
+      });
+
+      const refInput = document.getElementById('historyReferenceDate');
+      const refDate = (refInput && refInput.value) ? parseLocalDateKey(refInput.value) : new Date();
+      const refYear = refDate.getFullYear();
+      const refMonth = refDate.getMonth();
+      const refKey = getLocalDateKey(refDate);
+
+      let filteredSessions = [];
+      let chartLabels = [];
+      let chartSeconds = [];
+      let chartTitle = '';
+
+      if (historyGranularity === 'daily') {
+        chartTitle = `Hourly Distribution · ${refDate.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        filteredSessions = focusSessions.filter(s => s.dateKey === refKey);
+        chartLabels = Array.from({ length: 24 }, (_, h) => `${String(h).padStart(2, '0')}:00`);
+        chartSeconds = new Array(24).fill(0);
+        filteredSessions.forEach(s => {
+          const hr = new Date(s.startTimestamp || Date.now()).getHours();
+          chartSeconds[hr] += (s.durationSeconds || 0);
+        });
+      } else if (historyGranularity === 'weekly') {
+        const day = refDate.getDay();
+        const diff = day === 0 ? -6 : 1 - day;
+        const mon = new Date(refYear, refMonth, refDate.getDate() + diff);
+        const keys = [];
+        for (let i = 0; i < 7; i++) {
+          const d = new Date(mon);
+          d.setDate(mon.getDate() + i);
+          keys.push(getLocalDateKey(d));
+        }
+        const keySet = new Set(keys);
+        filteredSessions = focusSessions.filter(s => keySet.has(s.dateKey));
+        chartTitle = `Week of ${mon.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`;
+        chartLabels = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+        chartSeconds = new Array(7).fill(0);
+        filteredSessions.forEach(s => {
+          const idx = keys.indexOf(s.dateKey);
+          if (idx !== -1) chartSeconds[idx] += (s.durationSeconds || 0);
+        });
+      } else if (historyGranularity === 'monthly') {
+        const daysInMonth = new Date(refYear, refMonth + 1, 0).getDate();
+        const prefix = `${refYear}-${String(refMonth + 1).padStart(2, '0')}-`;
+        filteredSessions = focusSessions.filter(s => s.dateKey && s.dateKey.startsWith(prefix));
+        chartTitle = `${refDate.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })} · Daily Breakdown`;
+        chartLabels = Array.from({ length: daysInMonth }, (_, i) => String(i + 1));
+        chartSeconds = new Array(daysInMonth).fill(0);
+        filteredSessions.forEach(s => {
+          const dayNum = parseInt(s.dateKey.slice(8, 10), 10);
+          if (dayNum >= 1 && dayNum <= daysInMonth) {
+            chartSeconds[dayNum - 1] += (s.durationSeconds || 0);
+          }
+        });
+      } else {
+        const prefix = `${refYear}-`;
+        filteredSessions = focusSessions.filter(s => s.dateKey && s.dateKey.startsWith(prefix));
+        chartTitle = `Year ${refYear} · Monthly Study Hours`;
+        chartLabels = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        chartSeconds = new Array(12).fill(0);
+        filteredSessions.forEach(s => {
+          const mIdx = parseInt(s.dateKey.slice(5, 7), 10) - 1;
+          if (mIdx >= 0 && mIdx < 12) chartSeconds[mIdx] += (s.durationSeconds || 0);
+        });
+      }
+
+      document.getElementById('histChartTitle').textContent = chartTitle;
+
+      const totalSecs = filteredSessions.reduce((sum, s) => sum + (s.durationSeconds || 0), 0);
+      const uniqueDays = new Set(filteredSessions.map(s => s.dateKey)).size;
+      const avgPerActiveDay = uniqueDays > 0 ? Math.round(totalSecs / uniqueDays) : 0;
+
+      const summaryCardsEl = document.getElementById('historicalSummaryCards');
+      summaryCardsEl.innerHTML = `
+        <div class="rounded-2xl bg-alabaster-50 border border-alabaster-200 p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Period Total</div>
+          <div class="text-xl font-extrabold text-zinc-900 font-mono mt-1">${formatDurationHM(totalSecs)}</div>
+        </div>
+        <div class="rounded-2xl bg-alabaster-50 border border-alabaster-200 p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Sessions Completed</div>
+          <div class="text-xl font-extrabold text-focus-violet font-mono mt-1">${filteredSessions.length}</div>
+        </div>
+        <div class="rounded-2xl bg-alabaster-50 border border-alabaster-200 p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Active Study Days</div>
+          <div class="text-xl font-extrabold text-emerald-700 font-mono mt-1">${uniqueDays} days</div>
+        </div>
+        <div class="rounded-2xl bg-alabaster-50 border border-alabaster-200 p-4">
+          <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400">Avg / Active Day</div>
+          <div class="text-xl font-extrabold text-zinc-900 font-mono mt-1">${formatDurationHM(avgPerActiveDay)}</div>
+        </div>
+      `;
+
+      const subjMap = new Map();
+      filteredSessions.forEach(s => {
+        const key = s.subject || 'Other';
+        subjMap.set(key, (subjMap.get(key) || 0) + (s.durationSeconds || 0));
+      });
+      const subjEntries = Array.from(subjMap.entries()).sort((a, b) => b[1] - a[1]);
+      const breakdownEl = document.getElementById('histSubjectBreakdownList');
+      if (subjEntries.length === 0) {
+        breakdownEl.innerHTML = `<div class="text-xs text-zinc-500 py-8 text-center">No logged hours for this period.</div>`;
+      } else {
+        breakdownEl.innerHTML = subjEntries.map(([subj, secs]) => {
+          const pct = totalSecs > 0 ? Math.round((secs / totalSecs) * 100) : 0;
+          return `
+            <div class="bg-white rounded-xl border border-alabaster-200 p-3">
+              <div class="flex items-center justify-between text-xs font-bold text-zinc-800">
+                <span class="truncate pr-2">${escapeHtml(subj)}</span>
+                <span class="font-mono text-focus-violet shrink-0">${formatDurationHM(secs)} (${pct}%)</span>
+              </div>
+              <div class="w-full h-1.5 bg-alabaster-100 rounded-full overflow-hidden mt-2">
+                <div class="h-full bg-focus-violet rounded-full" style="width: ${pct}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (typeof Chart !== 'undefined') {
+        const ctx = document.getElementById('focusHistoricalChart').getContext('2d');
+        if (focusHistoricalChartInstance) focusHistoricalChartInstance.destroy();
+        focusHistoricalChartInstance = new Chart(ctx, {
+          type: 'bar',
+          data: {
+            labels: chartLabels,
+            datasets: [{
+              label: 'Study Hours',
+              data: chartSeconds.map(sec => Number((sec / 3600).toFixed(2))),
+              backgroundColor: '#7865E8',
+              borderRadius: 6
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: {
+              y: {
+                beginAtZero: true,
+                grid: { color: '#EFECE4' },
+                ticks: { callback: (v) => `${v}h`, font: { family: 'JetBrains Mono', size: 10 } }
+              },
+              x: {
+                grid: { display: false },
+                ticks: { font: { size: 10 } }
+              }
+            },
+            plugins: {
+              legend: { display: false },
+              tooltip: {
+                callbacks: {
+                  label: (c) => ` ${formatDurationHM(chartSeconds[c.dataIndex])}`
+                }
+              }
+            }
+          }
+        });
+      }
+    }
+
+    function populateHeatmapYearSelector() {
+      const sel = document.getElementById('heatmapYearSelect');
+      if (!sel) return;
+      const currentYear = new Date().getFullYear();
+      const years = new Set([currentYear, currentYear - 1, 2026, 2027]);
+      focusSessions.forEach(s => {
+        if (s.dateKey) years.add(parseInt(s.dateKey.slice(0, 4), 10));
+      });
+      const sortedYears = Array.from(years).filter(Boolean).sort((a, b) => b - a);
+      const prevVal = sel.value || String(currentYear);
+      sel.innerHTML = sortedYears.map(y => `<option value="${y}">${y}</option>`).join('');
+      if (sortedYears.includes(Number(prevVal))) {
+        sel.value = prevVal;
+      } else {
+        sel.value = String(currentYear);
+      }
+    }
+
+    function renderCalendarHeatmap() {
+      const gridEl = document.getElementById('calendarHeatmapGrid');
+      const yearSel = document.getElementById('heatmapYearSelect');
+      const monthSel = document.getElementById('heatmapMonthFilter');
+      if (!gridEl) return;
+
+      const year = Number(yearSel?.value) || new Date().getFullYear();
+      const monthFilter = monthSel ? monthSel.value : 'all';
+
+      const dailyTotals = new Map();
+      focusSessions.forEach(s => {
+        if (s.dateKey && s.dateKey.startsWith(`${year}-`)) {
+          dailyTotals.set(s.dateKey, (dailyTotals.get(s.dateKey) || 0) + (s.durationSeconds || 0));
+        }
+      });
+
+      const monthNames = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const fullMonthNames = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+      const todayKey = getLocalDateKey(new Date());
+
+      const getHeatColor = (secs) => {
+        const hrs = secs / 3600;
+        if (hrs <= 0) return 'bg-alabaster-200/80 text-zinc-600';
+        if (hrs < 1.5) return 'bg-emerald-200 text-emerald-950';
+        if (hrs < 3) return 'bg-emerald-400 text-emerald-950';
+        if (hrs < 5) return 'bg-emerald-600 text-white';
+        return 'bg-amber-500 text-white';
+      };
+
+      if (monthFilter !== 'all') {
+        const m = Number(monthFilter);
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        const firstDayWeekday = (new Date(year, m, 1).getDay() + 6) % 7;
+        const weekdayHeaders = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+
+        let html = `
+          <div class="w-full bg-white rounded-2xl border border-alabaster-200 p-4 sm:p-5">
+            <div class="flex items-center justify-between mb-3">
+              <span class="text-sm sm:text-base font-extrabold text-zinc-900">${fullMonthNames[m]} ${year}</span>
+              <span class="text-xs font-mono text-zinc-500">${daysInMonth} days</span>
+            </div>
+            <div class="grid grid-cols-7 gap-2 mb-2">
+              ${weekdayHeaders.map(w => `<div class="text-center text-[11px] font-bold uppercase tracking-wider text-zinc-400">${w}</div>`).join('')}
+            </div>
+            <div class="grid grid-cols-7 gap-2">
+        `;
+
+        for (let b = 0; b < firstDayWeekday; b++) {
+          html += `<div class="h-12 sm:h-14 rounded-xl bg-alabaster-50/60"></div>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const secs = dailyTotals.get(dk) || 0;
+          const colorCls = getHeatColor(secs);
+          const ringCls = dk === todayKey ? 'ring-2 ring-zinc-900' : '';
+          const durText = secs > 0 ? formatDurationHM(secs) : '—';
+
+          html += `
+            <button
+              type="button"
+              onmouseenter="inspectHeatmapDay('${dk}', ${secs})"
+              onclick="inspectHeatmapDay('${dk}', ${secs})"
+              class="h-12 sm:h-14 rounded-xl ${colorCls} ${ringCls} p-1.5 sm:p-2 flex flex-col justify-between text-left transition-transform hover:scale-[1.03] cursor-pointer"
+              title="${dk}: ${formatDurationHM(secs)}"
+            >
+              <span class="text-[11px] font-mono font-bold leading-none">${d}</span>
+              <span class="text-[10px] sm:text-[11px] font-mono font-semibold leading-none self-end opacity-90">${durText}</span>
+            </button>
+          `;
+        }
+
+        html += `</div></div>`;
+        gridEl.innerHTML = html;
+        return;
+      }
+
+      let html = `<div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 xl:grid-cols-6 gap-3">`;
+      for (let m = 0; m < 12; m++) {
+        const daysInMonth = new Date(year, m + 1, 0).getDate();
+        const firstDayWeekday = (new Date(year, m, 1).getDay() + 6) % 7;
+
+        html += `
+          <div class="bg-white rounded-xl border border-alabaster-200 p-3">
+            <div class="text-[11px] font-bold text-zinc-700 mb-2 text-center">${monthNames[m]} ${year}</div>
+            <div class="grid grid-cols-7 gap-1">
+        `;
+
+        for (let b = 0; b < firstDayWeekday; b++) {
+          html += `<span class="w-3.5 h-3.5 rounded-xs bg-transparent"></span>`;
+        }
+
+        for (let d = 1; d <= daysInMonth; d++) {
+          const dk = `${year}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+          const secs = dailyTotals.get(dk) || 0;
+          const colorCls = getHeatColor(secs).split(' ')[0];
+          const ringCls = dk === todayKey ? 'ring-1 ring-zinc-900' : '';
+          html += `
+            <button
+              type="button"
+              onmouseenter="inspectHeatmapDay('${dk}', ${secs})"
+              onclick="inspectHeatmapDay('${dk}', ${secs})"
+              class="w-3.5 h-3.5 rounded-xs ${colorCls} ${ringCls} hover:scale-125 transition-transform cursor-pointer"
+              title="${dk}: ${formatDurationHM(secs)}"
+            ></button>
+          `;
+        }
+
+        html += `</div></div>`;
+      }
+      html += `</div>`;
+      gridEl.innerHTML = html;
+    }
+
+    function inspectHeatmapDay(dateKey, secs) {
+      const readout = document.getElementById('heatmapHoverReadout');
+      if (!readout) return;
+      readout.innerHTML = `<strong>${dateKey}</strong> · Total Study Time: <span class="text-emerald-700 font-bold">${formatDurationHM(secs)}</span>`;
+    }
+
+    function clearSessionFilters() {
+      document.getElementById('sessionSearchInput').value = '';
+      document.getElementById('sessionSubjectFilter').value = 'ALL';
+      document.getElementById('sessionDateFrom').value = '';
+      document.getElementById('sessionDateTo').value = '';
+      renderSessionHistory();
+    }
+
+    function renderSessionHistory() {
+      const container = document.getElementById('sessionHistoryContainer');
+      const summaryEl = document.getElementById('historyFilteredSummary');
+      if (!container) return;
+
+      const q = (document.getElementById('sessionSearchInput')?.value || '').trim().toLowerCase();
+      const subjFilter = document.getElementById('sessionSubjectFilter')?.value || 'ALL';
+      const fromDate = document.getElementById('sessionDateFrom')?.value || '';
+      const toDate = document.getElementById('sessionDateTo')?.value || '';
+
+      const filtered = focusSessions.filter(s => {
+        if (subjFilter !== 'ALL' && s.subject !== subjFilter) return false;
+        if (fromDate && s.dateKey < fromDate) return false;
+        if (toDate && s.dateKey > toDate) return false;
+        if (q) {
+          const hay = `${s.subject} ${s.topic} ${s.label} ${s.mode} ${s.dateKey}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      const totalFilteredSecs = filtered.reduce((acc, s) => acc + (s.durationSeconds || 0), 0);
+      if (summaryEl) {
+        summaryEl.textContent = `${filtered.length} session${filtered.length === 1 ? '' : 's'} · ${formatDurationHM(totalFilteredSecs)}`;
+      }
+
+      if (filtered.length === 0) {
+        container.innerHTML = `
+          <div class="p-10 text-center bg-alabaster-50/60">
+            <p class="text-sm font-bold text-zinc-700">No study sessions found</p>
+            <p class="text-xs text-zinc-500 mt-1">Start a Stopwatch or Pomodoro session above and click Stop &amp; Save to log your progress.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = `
+        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+          <thead>
+            <tr class="bg-alabaster-100 border-b border-alabaster-200 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+              <th class="py-3 px-4">Date</th>
+              <th class="py-3 px-4">Subject</th>
+              <th class="py-3 px-4">Topic &amp; Label</th>
+              <th class="py-3 px-4">Mode</th>
+              <th class="py-3 px-4">Start – End</th>
+              <th class="py-3 px-4 text-right">Duration</th>
+              <th class="py-3 px-4 text-right">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-alabaster-200/80">
+            ${filtered.map(s => `
+              <tr class="hover:bg-alabaster-50/90 transition-colors">
+                <td class="py-3 px-4 font-mono text-xs font-semibold text-zinc-700 whitespace-nowrap">${escapeHtml(s.dateKey)}</td>
+                <td class="py-3 px-4 whitespace-nowrap">
+                  <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-plum-50 text-plum-700">${escapeHtml(s.subject)}</span>
+                </td>
+                <td class="py-3 px-4">
+                  <div class="font-semibold text-zinc-900">${escapeHtml(s.topic || 'General Study')}</div>
+                  ${s.label ? `<div class="text-[11px] text-zinc-500">${escapeHtml(s.label)}</div>` : ''}
+                </td>
+                <td class="py-3 px-4 text-xs font-medium text-zinc-600 whitespace-nowrap">${escapeHtml(s.mode || 'Stopwatch')}</td>
+                <td class="py-3 px-4 font-mono text-xs text-zinc-500 whitespace-nowrap">
+                  ${formatClockTimeShort(s.startTimestamp)} – ${formatClockTimeShort(s.endTimestamp)}
+                </td>
+                <td class="py-3 px-4 text-right font-mono font-extrabold text-emerald-700 whitespace-nowrap">
+                  ${formatDurationHM(s.durationSeconds)}
+                </td>
+                <td class="py-3 px-4 text-right whitespace-nowrap">
+                  <button type="button" onclick="deleteStudySessionPrompt('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer">
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>
+      `;
+    }
+
+    function deleteStudySessionPrompt(sessionId) {
+      openConfirmModal(
+        'Delete Study Session?',
+        'This study record will be permanently removed from your weekly, monthly, and yearly analytics.',
+        async () => {
+          await removeSingleSession(sessionId);
+          renderFocusStudio();
+          showToast('Session deleted');
+        }
+      );
+    }
+
+    // =========================================================
+    // RENDER SUBJECT WORKSPACE TABLE
+    // =========================================================
+    function renderSubjectView(subjId) {
+      const meta = SUBJECT_META[subjId];
+      const stats = computeSubjectStats(subjId);
+      const cols = getSubjectColumns(subjId);
+
+      const phasePill = document.getElementById('subjPhasePill');
+      phasePill.textContent = meta.phaseLabel;
+      phasePill.className = meta.phase === 1
+        ? 'px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-plum-50 text-plum-700'
+        : 'px-2.5 py-1 rounded-full text-xs font-bold uppercase tracking-wider bg-coral-50 text-coral-700';
+
+      document.getElementById('subjCodePill').textContent = meta.code;
+      document.getElementById('subjColumnTypeLabel').textContent = `${cols.length} Custom Milestones`;
+      document.getElementById('subjTitle').textContent = meta.name;
+      document.getElementById('subjDescription').textContent = meta.description;
+
+      document.getElementById('subjHeaderPct').textContent = `${stats.pct}%`;
+      document.getElementById('subjHeaderTopics').textContent = `${stats.masteredTopics}/${stats.topicCount}`;
+      document.getElementById('subjHeaderConf').textContent = stats.avgConf.toFixed(1);
+
+      document.getElementById('topicSearchInput').value = '';
+      document.getElementById('topicStatusFilter').value = 'all';
+
+      renderSubjectTable();
+    }
+
+    function resetSubjectFilter() {
+      document.getElementById('topicSearchInput').value = '';
+      document.getElementById('topicStatusFilter').value = 'all';
+      renderSubjectTable();
+    }
+
+    function renderSubjectTable() {
+      const subjId = currentView;
+      if (!SUBJECT_META[subjId]) return;
+
+      const cols = getSubjectColumns(subjId);
+      const topics = appState.subjects[subjId].topics || [];
+
+      const searchQuery = (document.getElementById('topicSearchInput').value || '').trim().toLowerCase();
+      const statusFilter = document.getElementById('topicStatusFilter').value;
+
+      const thead = document.getElementById('subjectTableHead');
+      thead.innerHTML = `
+        <tr class="bg-alabaster-100 border-b border-alabaster-200 text-[11px] font-bold uppercase tracking-wider text-zinc-500">
+          <th class="sticky-col-topic py-3.5 px-4 min-w-[240px] sm:min-w-[290px] border-r border-alabaster-200">
+            Topic / Lecture Module
+          </th>
+          ${cols.map(col => `
+            <th class="py-3.5 px-3 text-center min-w-[96px] ${col.isRevision ? 'text-coral-700 bg-coral-50/40' : ''}">
+              ${escapeHtml(col.label)}
+            </th>
+          `).join('')}
+          <th class="py-3.5 px-4 text-center min-w-[145px] border-l border-alabaster-200">Confidence (1–10)</th>
+          <th class="py-3.5 px-4 text-right min-w-[115px]">Progress</th>
+        </tr>
+      `;
+
+      const filtered = topics.filter(t => {
+        const prog = computeTopicProgress(t, subjId);
+        if (searchQuery && !t.title.toLowerCase().includes(searchQuery)) return false;
+        if (statusFilter === 'completed' && prog.pct !== 100) return false;
+        if (statusFilter === 'in-progress' && (prog.pct === 0 || prog.pct === 100)) return false;
+        if (statusFilter === 'not-started' && prog.pct !== 0) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('subjectTableBody');
+      const emptyMsg = document.getElementById('emptySubjectMessage');
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = '';
+        emptyMsg.classList.remove('hidden');
+        return;
+      }
+      emptyMsg.classList.add('hidden');
+
+      tbody.innerHTML = filtered.map((topic, idx) => {
+        const prog = computeTopicProgress(topic, subjId);
+        const rowBg = prog.pct === 100 ? 'bg-emerald-50/40' : (idx % 2 === 0 ? 'bg-white' : 'bg-alabaster-50/40');
+        const pctBadgeColor = prog.pct === 100
+          ? 'bg-emerald-100 text-emerald-800'
+          : (prog.pct > 0 ? 'bg-plum-50 text-plum-700' : 'bg-alabaster-100 text-zinc-500');
+
+        return `
+          <tr class="${rowBg} hover:bg-plum-50/30 transition-colors">
+            <td class="sticky-col-topic py-3 px-4 border-r border-alabaster-200/80 font-medium text-zinc-900">
+              <div class="flex items-start gap-2.5">
+                <span class="text-[11px] font-mono text-zinc-400 mt-0.5 select-none">${String(idx + 1).padStart(2, '0')}</span>
+                <span class="leading-snug ${prog.pct === 100 ? 'line-through decoration-emerald-600/50 text-zinc-600' : ''}">${escapeHtml(topic.title)}</span>
+              </div>
+            </td>
+
+            ${cols.map(col => {
+              const checked = !!(topic.checks && topic.checks[col.key]);
+              return `
+                <td class="py-3 px-3 text-center ${col.isRevision ? 'bg-coral-50/20' : ''}">
+                  <input
+                    type="checkbox"
+                    aria-label="${escapeHtml(topic.title)} - ${escapeHtml(col.label)}"
+                    class="milestone-cb ${col.isRevision ? 'rev-cb' : ''}"
+                    ${checked ? 'checked' : ''}
+                    onchange="toggleTopicMilestone('${subjId}', '${topic.id}', '${col.key}', this.checked)"
+                  />
+                </td>
+              `;
+            }).join('')}
+
+            <td class="py-3 px-4 border-l border-alabaster-200/80">
+              <div class="flex items-center justify-center gap-2">
+                <input
+                  type="range"
+                  min="1"
+                  max="10"
+                  value="${topic.confidence || 5}"
+                  class="conf-slider w-20"
+                  oninput="updateTopicConfidence('${subjId}', '${topic.id}', this.value, this.nextElementSibling)"
+                />
+                <span class="w-6 text-right font-mono text-xs font-bold text-zinc-800">${topic.confidence || 5}</span>
+              </div>
+            </td>
+
+            <td class="py-3 px-4 text-right">
+              <div class="inline-flex items-center gap-2">
+                <span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold ${pctBadgeColor}">${prog.pct}%</span>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function toggleTopicMilestone(subjId, topicId, colKey, isChecked) {
+      const topic = appState.subjects[subjId].topics.find(t => t.id === topicId);
+      if (!topic) return;
+      topic.checks[colKey] = isChecked;
+      saveState(false);
+
+      updateGlobalBadges();
+      const stats = computeSubjectStats(subjId);
+      document.getElementById('subjHeaderPct').textContent = `${stats.pct}%`;
+      document.getElementById('subjHeaderTopics').textContent = `${stats.masteredTopics}/${stats.topicCount}`;
+      document.getElementById('subjHeaderConf').textContent = stats.avgConf.toFixed(1);
+      renderSubjectTable();
+    }
+
+    function updateTopicConfidence(subjId, topicId, val, labelEl) {
+      const numVal = Math.max(1, Math.min(10, parseInt(val, 10) || 5));
+      if (labelEl) labelEl.textContent = numVal;
+      const topic = appState.subjects[subjId].topics.find(t => t.id === topicId);
+      if (!topic) return;
+      topic.confidence = numVal;
+      saveState(false);
+
+      const stats = computeSubjectStats(subjId);
+      document.getElementById('subjHeaderConf').textContent = stats.avgConf.toFixed(1);
+    }
+
+    // =========================================================
+    // SETTINGS & PER-SUBJECT COLUMN + TOPIC CUSTOMIZATION
+    // =========================================================
+    function renderSettingsView() {
+      const tabsEl = document.getElementById('settingsSubjectTabs');
+      tabsEl.innerHTML = SUBJECT_ORDER.map(subjId => {
+        const meta = SUBJECT_META[subjId];
+        const active = settingsSelectedSubject === subjId;
+        const cls = active
+          ? 'bg-plum-600 text-white shadow-xs'
+          : 'bg-alabaster-100 text-zinc-700 hover:bg-alabaster-200';
+        return `
+          <button onclick="selectSettingsSubject('${subjId}')" class="px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer ${cls}">
+            ${meta.shortName}
+          </button>
+        `;
+      }).join('');
+
+      const meta = SUBJECT_META[settingsSelectedSubject];
+      const cols = getSubjectColumns(settingsSelectedSubject);
+      const topics = appState.subjects[settingsSelectedSubject].topics || [];
+
+      document.getElementById('settingsColumnsTitle').textContent = `${meta.shortName} — Checkbox Columns`;
+      document.getElementById('settingsColumnCount').textContent = `${cols.length} column${cols.length === 1 ? '' : 's'}`;
+
+      const colListEl = document.getElementById('settingsColumnList');
+      colListEl.innerHTML = cols.map((col, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-alabaster-200 bg-alabaster-50/70">
+          <div class="flex items-center gap-2 flex-1 min-w-0">
+            <span class="text-[11px] font-mono text-zinc-400 w-5 shrink-0">${idx + 1}.</span>
+            <input
+              type="text"
+              value="${escapeAttr(col.label)}"
+              onchange="renameSubjectColumn('${settingsSelectedSubject}', '${col.key}', this.value)"
+              class="flex-1 min-w-0 bg-white border border-alabaster-200 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-900 focus:outline-none focus:border-plum-500"
+            />
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onclick="toggleSubjectColumnRevision('${settingsSelectedSubject}', '${col.key}')"
+              title="Toggle Revision Amber Style"
+              class="px-2 py-1 rounded-lg text-[10px] font-bold uppercase cursor-pointer border ${col.isRevision ? 'bg-coral-50 text-coral-700 border-coral-200' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}"
+            >
+              ${col.isRevision ? 'Rev' : 'Std'}
+            </button>
+            <button
+              type="button"
+              onclick="moveSubjectColumn('${settingsSelectedSubject}', ${idx}, -1)"
+              ${idx === 0 ? 'disabled' : ''}
+              title="Move Left / Up"
+              class="px-2 py-1 rounded-lg bg-white border border-alabaster-200 text-xs font-bold text-zinc-600 hover:bg-alabaster-100 disabled:opacity-35 cursor-pointer"
+            >↑</button>
+            <button
+              type="button"
+              onclick="moveSubjectColumn('${settingsSelectedSubject}', ${idx}, 1)"
+              ${idx === cols.length - 1 ? 'disabled' : ''}
+              title="Move Right / Down"
+              class="px-2 py-1 rounded-lg bg-white border border-alabaster-200 text-xs font-bold text-zinc-600 hover:bg-alabaster-100 disabled:opacity-35 cursor-pointer"
+            >↓</button>
+            <button
+              type="button"
+              onclick="deleteSubjectColumn('${settingsSelectedSubject}', '${col.key}')"
+              title="Delete Column"
+              class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold cursor-pointer"
+            >✕</button>
+          </div>
+        </div>
+      `).join('');
+
+      document.getElementById('settingsListTitle').textContent = `${meta.name} — Topics`;
+      document.getElementById('settingsTopicCount').textContent = `${topics.length} topics`;
+
+      const listEl = document.getElementById('settingsTopicList');
+      listEl.innerHTML = topics.map((t, idx) => `
+        <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border border-alabaster-200 bg-alabaster-50/70">
+          <div class="flex items-center gap-2.5 flex-1 min-w-0">
+            <span class="text-xs font-mono text-zinc-400 w-6 shrink-0">${idx + 1}.</span>
+            <input
+              type="text"
+              value="${escapeAttr(t.title)}"
+              onchange="renameTopic('${settingsSelectedSubject}', '${t.id}', this.value)"
+              class="flex-1 min-w-0 bg-white border border-alabaster-200 rounded-lg px-2.5 py-1.5 text-xs sm:text-sm font-medium text-zinc-900 focus:outline-none focus:border-plum-500"
+            />
+          </div>
+          <button
+            onclick="deleteTopic('${settingsSelectedSubject}', '${t.id}')"
+            class="px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition-colors cursor-pointer shrink-0"
+          >
+            Delete
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function selectSettingsSubject(subjId) {
+      settingsSelectedSubject = subjId;
+      renderSettingsView();
+    }
+
+    function handleAddSubjectColumn(e) {
+      e.preventDefault();
+      const input = document.getElementById('newColumnInput');
+      const revCheck = document.getElementById('newColumnIsRevision');
+      const label = (input.value || '').trim();
+      if (!label) return;
+
+      const cols = getSubjectColumns(settingsSelectedSubject);
+      const newKey = `col_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 5)}`;
+      cols.push({
+        key: newKey,
+        label,
+        isRevision: !!(revCheck && revCheck.checked)
+      });
+
+      (appState.subjects[settingsSelectedSubject].topics || []).forEach(t => {
+        if (!t.checks) t.checks = {};
+        t.checks[newKey] = false;
+      });
+
+      input.value = '';
+      if (revCheck) revCheck.checked = false;
+      saveState(true);
+      updateGlobalBadges();
+      renderSettingsView();
+    }
+
+    function renameSubjectColumn(subjId, colKey, newLabel) {
+      const trimmed = (newLabel || '').trim();
+      if (!trimmed) {
+        renderSettingsView();
+        return;
+      }
+      const cols = getSubjectColumns(subjId);
+      const target = cols.find(c => c.key === colKey);
+      if (target) {
+        target.label = trimmed;
+        saveState(true);
+      }
+    }
+
+    function toggleSubjectColumnRevision(subjId, colKey) {
+      const cols = getSubjectColumns(subjId);
+      const target = cols.find(c => c.key === colKey);
+      if (target) {
+        target.isRevision = !target.isRevision;
+        saveState(true);
+        renderSettingsView();
+      }
+    }
+
+    function moveSubjectColumn(subjId, index, direction) {
+      const cols = getSubjectColumns(subjId);
+      const targetIdx = index + direction;
+      if (targetIdx < 0 || targetIdx >= cols.length) return;
+      const temp = cols[index];
+      cols[index] = cols[targetIdx];
+      cols[targetIdx] = temp;
+      saveState(true);
+      renderSettingsView();
+    }
+
+    function deleteSubjectColumn(subjId, colKey) {
+      const cols = getSubjectColumns(subjId);
+      if (cols.length <= 1) {
+        showToast('Each subject must keep at least 1 checkbox column');
+        return;
+      }
+      appState.subjects[subjId].columns = cols.filter(c => c.key !== colKey);
+      (appState.subjects[subjId].topics || []).forEach(t => {
+        if (t.checks && colKey in t.checks) {
+          delete t.checks[colKey];
+        }
+      });
+      saveState(true);
+      updateGlobalBadges();
+      renderSettingsView();
+    }
+
+    function handleAddTopic(e) {
+      e.preventDefault();
+      const input = document.getElementById('newTopicInput');
+      const title = (input.value || '').trim();
+      if (!title) return;
+
+      const cols = getSubjectColumns(settingsSelectedSubject);
+      const checks = {};
+      cols.forEach(c => { checks[c.key] = false; });
+
+      appState.subjects[settingsSelectedSubject].topics.push({
+        id: `${settingsSelectedSubject}_${Date.now().toString(36)}`,
+        title,
+        checks,
+        confidence: 5
+      });
+
+      input.value = '';
+      saveState(true);
+      updateGlobalBadges();
+      renderSettingsView();
+    }
+
+    function renameTopic(subjId, topicId, newTitle) {
+      const trimmed = (newTitle || '').trim();
+      if (!trimmed) return;
+      const topic = appState.subjects[subjId].topics.find(t => t.id === topicId);
+      if (topic) {
+        topic.title = trimmed;
+        saveState(true);
+      }
+    }
+
+    function deleteTopic(subjId, topicId) {
+      appState.subjects[subjId].topics = appState.subjects[subjId].topics.filter(t => t.id !== topicId);
+      saveState(true);
+      updateGlobalBadges();
+      renderSettingsView();
+    }
+
+    function resetAllToDefault() {
+      appState = createDefaultState();
+      saveState(true);
+      updateGlobalBadges();
+      if (currentView === 'settings') renderSettingsView();
+      else if (currentView === 'dashboard') renderDashboard();
+      else if (SUBJECT_META[currentView]) renderSubjectView(currentView);
+    }
+
+    function exportBackupJSON() {
+      const fullBackup = {
+        syllabus: appState,
+        focusSessions: focusSessions
+      };
+      const dataStr = 'data:text/json;charset=utf-8,' + encodeURIComponent(JSON.stringify(fullBackup, null, 2));
+      const a = document.createElement('a');
+      a.setAttribute('href', dataStr);
+      a.setAttribute('download', `LedgerBI_RBI_Compass_Backup_${new Date().toISOString().slice(0, 10)}.json`);
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      showToast('Backup JSON downloaded');
+    }
+
+    async function importBackupJSON(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = async (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.syllabus && parsed.syllabus.subjects) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed.syllabus));
+            appState = loadState();
+            if (Array.isArray(parsed.focusSessions)) {
+              focusSessions = parsed.focusSessions;
+              await syncAllSessionsToStorage();
+            }
+            updateGlobalBadges();
+            renderSettingsView();
+            showToast('Backup restored successfully');
+          } else if (parsed && parsed.subjects) {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(parsed));
+            appState = loadState();
+            updateGlobalBadges();
+            renderSettingsView();
+            showToast('Syllabus backup restored successfully');
+          } else {
+            showToast('Invalid JSON backup file');
+          }
+        } catch (err) {
+          showToast('Error reading JSON file');
+        }
+      };
+      reader.readAsText(file);
+    }
+
+    // =========================================================
+    // MODAL & TOAST HELPERS
+    // =========================================================
+    function openConfirmModal(title, body, onConfirm) {
+      document.getElementById('confirmModalTitle').textContent = title;
+      document.getElementById('confirmModalBody').textContent = body;
+      confirmCallback = onConfirm;
+      const modal = document.getElementById('confirmModal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeConfirmModal() {
+      const modal = document.getElementById('confirmModal');
+      if (!modal) return;
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      confirmCallback = null;
+    }
+
+    const confirmActionBtn = document.getElementById('confirmModalActionBtn');
+    if (confirmActionBtn) {
+      confirmActionBtn.addEventListener('click', () => {
+        if (typeof confirmCallback === 'function') confirmCallback();
+        closeConfirmModal();
+      });
+    }
+
+    let toastTimeout = null;
+    function showToast(msg) {
+      const banner = document.getElementById('toastBanner');
+      document.getElementById('toastText').textContent = msg;
+      banner.classList.remove('opacity-0', 'translate-y-2');
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        banner.classList.add('opacity-0', 'translate-y-2');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/"/g, '&quot;');
+    }
+
+    // =========================================================
+    // BOOTSTRAP APPLICATION ON LOAD
+    // =========================================================
+    window.addEventListener('DOMContentLoaded', async () => {
+      appState = loadState();
+      initSidebarState();
+      await loadPersistentStudySessions();
+      initFocusStudio();
+      switchView('dashboard');
+      await initSupabaseCloudSession();
+    });
+  </script>
+</body>
+</html>
